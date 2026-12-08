@@ -172,6 +172,9 @@ td form.rowform { min-width: 420px; }
 .authcard form { grid-template-columns: 1fr; }
 .herolink { color: var(--gold); min-height: 0; padding: 0 4px; font-size: 0.82rem; }
 .alink { background: none; border: none; color: var(--accent); text-decoration: underline; min-height: 0; padding: 4px; font-size: 0.9rem; }
+.perm { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: -4px 0 10px; font-size: 0.85rem; }
+.chk { display: flex; flex-direction: row; align-items: center; gap: 8px; }
+.chk input { width: auto; min-height: 0; }
 .sline { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--line); }
 .errtxt { color: var(--danger); font-size: 0.9rem; margin: 0; min-height: 1.2em; }
 .codebox { direction: ltr; text-align: center; font-size: 1.5rem; font-weight: 800; letter-spacing: 0.12em; padding: 14px 8px; border: 2px dashed var(--accent); border-radius: 12px; background: var(--bg); user-select: all; font-variant-numeric: tabular-nums; }
@@ -181,7 +184,7 @@ textarea { font: inherit; font-size: 0.8rem; direction: ltr; color: var(--fg); b
 /* ---- polish ---- */
 body { background: radial-gradient(1200px 400px at 50% -120px, color-mix(in srgb, var(--accent) 14%, transparent), transparent), var(--bg); }
 .hero { background: linear-gradient(135deg, var(--hero-bg), color-mix(in srgb, var(--hero-bg) 70%, #000)); box-shadow: 0 6px 20px rgba(0,0,0,.18); border-radius: 20px; }
-.tabs { grid-template-columns: repeat(7, 1fr); gap: 2px; padding: 4px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); box-shadow: 0 1px 3px rgba(0,0,0,.06); position: sticky; top: 6px; z-index: 20; }
+.tabs { grid-template-columns: repeat(8, 1fr); gap: 2px; padding: 4px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); box-shadow: 0 1px 3px rgba(0,0,0,.06); position: sticky; top: 6px; z-index: 20; }
 .tabs.one { grid-template-columns: 1fr; }
 .tabs.two { grid-template-columns: 1fr 1fr; }
 .rstf { grid-template-columns: 1fr auto; padding: 8px; margin-bottom: 6px; border-style: dashed; }
@@ -240,7 +243,8 @@ th { background: color-mix(in srgb, var(--accent) 8%, var(--bg)); }
   <div id="app" hidden>
 
   <div class="tabs" role="tablist">
-    <button type="button" role="tab" data-tab="trips" aria-selected="true"><i>🚚</i>Trips</button>
+    <button type="button" role="tab" data-tab="home" aria-selected="true"><i>🏠</i>Home</button>
+    <button type="button" role="tab" data-tab="trips" aria-selected="false"><i>🚚</i>Trips</button>
     <button type="button" role="tab" data-tab="done" aria-selected="false"><i>✅</i>Completed</button>
     <button type="button" role="tab" data-tab="party" aria-selected="false"><i>📒</i>Party</button>
     <button type="button" role="tab" data-tab="heads" aria-selected="false"><i>🧾</i>Expense ledger</button>
@@ -251,7 +255,28 @@ th { background: color-mix(in srgb, var(--accent) 8%, var(--bg)); }
   </div>
 
   <!-- Trips -->
-  <section class="panel" id="p-trips">
+  <section class="panel" id="p-home" hidden>
+    <div class="totals" id="hm-tiles"></div>
+    <label for="hm-q">Search trips and parties<input id="hm-q" type="search" placeholder="Party, goods, vehicle, driver, route, date..." autocomplete="off"></label>
+    <div id="hm-search"></div>
+    <h2>Trip profit, last 6 months</h2>
+    <div class="backup" id="hm-chart" style="color:var(--fg)"></div>
+    <h2>Overdue parties (unpaid 30+ days)</h2>
+    <div id="hm-over"></div>
+    <h2>Vehicle documents and maintenance</h2>
+    <form id="doc-form" autocomplete="off">
+      <label for="dc-veh">Vehicle<input id="dc-veh" list="dl-veh" required placeholder="e.g. LEA-1234"></label>
+      <label for="dc-item">Item<select id="dc-item"><option>Route permit</option><option>Fitness certificate</option><option>Token tax</option><option>Insurance</option><option>Tracker renewal</option><option>Tyre change</option><option>Oil change</option><option>Service / maintenance</option><option>Other</option></select></label>
+      <label for="dc-due">Due date<input id="dc-due" type="date" required></label>
+      <label for="dc-note">Note<input id="dc-note" placeholder="optional"></label>
+      <button class="primary full" type="submit">Add reminder</button>
+    </form>
+    <div id="hm-docs"></div>
+    <h2>Drivers</h2>
+    <div id="hm-drv"></div>
+  </section>
+
+  <section class="panel" id="p-trips" hidden>
     <div class="totals">
       <div class="tot"><div class="lbl">Today’s trip profit</div><div class="amt" id="s-day"></div><div class="cnt" id="c-day"></div></div>
       <div class="tot"><div class="lbl">This month’s trip profit</div><div class="amt" id="s-month"></div><div class="cnt" id="c-month"></div></div>
@@ -272,11 +297,14 @@ th { background: color-mix(in srgb, var(--accent) 8%, var(--bg)); }
       <label for="t-div">Diversion / extra km charge (Rs)<input id="t-div" type="number" min="0" placeholder="0"></label>
       <label for="t-dnote">Diversion note (where the vehicle went)<input id="t-dnote" placeholder="e.g. diverted via Sahiwal, 60 extra km"></label>
       <p class="sub full">Diversion is billed to the party (added to the party ledger) and counts in the vehicle income.</p>
+      <label for="t-km">Distance (km, optional)<input id="t-km" type="number" min="0" placeholder="0"></label>
+      <label for="t-ltr">Diesel used (litres, optional)<input id="t-ltr" type="number" min="0" step="0.1" placeholder="0"></label>
       <label for="t-extra">Extra income, e.g. detention days (Rs)<input id="t-extra" type="number" min="0" placeholder="0"></label>
       <label for="t-xnote">Extra income note<input id="t-xnote" placeholder="e.g. 1.5 days detention from dealer"></label>
       <p class="sub full">Extra income is NOT added to the party ledger. It counts only in the vehicle's income and trip profit.</p>
       <label class="full" for="t-cash">New cash given to the driver (Rs)<input id="t-cash" type="number" min="0" placeholder="0"></label>
       <label for="t-cmode">Method of giving<select id="t-cmode"><option value="cash">Cash</option><option value="bank">Transfer (bank)</option></select></label>
+      <label for="t-cacct">Paid from account (optional)<select id="t-cacct"><option value="">— none —</option></select></label>
       <label class="full" for="t-cnote">Cash remarks<textarea id="t-cnote" placeholder="e.g. 20,000 cash + 10,000 transfer for diesel"></textarea></label>
       <div class="slipcell">Cash/transfer slip<button type="button" class="slipbtn" data-act="slip-open" data-key="n:cash" data-title="Driver cash slip" data-skey="n:cash">Slip (0)</button></div>
       <p class="sub full">Expenses are added after the trip is created, from the trip’s Edit, or by staff.</p>
@@ -340,6 +368,7 @@ th { background: color-mix(in srgb, var(--accent) 8%, var(--bg)); }
       <h2>Add payment received from party</h2>
       <label class="full" for="p-kind">Entry type<select id="p-kind"><option value="rec">Payment received from party</option><option value="bill">Old bill / opening balance (party owes us)</option></select></label>
       <label class="full" for="pay-party">Party<input id="pay-party" list="dl-party" required placeholder="Party name"></label>
+      <label class="full" for="p-acct" id="p-acct-wrap">Received in (cash or bank account)<select id="p-acct"><option value="">— not recorded in any account —</option></select></label>
       <label for="p-amt">Amount (Rs)<input id="p-amt" type="number" min="1" required placeholder="0"></label>
       <label for="p-date">Date<input id="p-date" type="date" required></label>
       <label class="full" for="p-note">Details<input id="p-note" placeholder="Cash / cheque / bank"></label>
@@ -436,6 +465,25 @@ th { background: color-mix(in srgb, var(--accent) 8%, var(--bg)); }
       <button type="button" data-act="bk-restore" id="bk-restore">Restore data</button>
       <p class="sub" id="bk-msg" role="status"></p>
     </div>
+    <h2>Export to Excel</h2>
+    <div class="backup panel">
+      <p class="sub">Download your data as an Excel (.xlsx) file. Works in the browser, Windows and iPhone app.</p>
+      <div class="actions"><button type="button" data-act="xl-trips">Trips</button><button type="button" data-act="xl-party">Party ledger</button><button type="button" data-act="xl-exp">Expense ledger</button><button type="button" data-act="xl-bank">Bank accounts</button></div>
+    </div>
+    <h2>Server backups</h2>
+    <div class="backup panel">
+      <p class="sub">A copy of all data is saved on the server automatically once a day (last 7 days are kept).</p>
+      <button type="button" data-act="bk-srv-list">Show server backups</button>
+      <div id="bk-srv"></div>
+    </div>
+    <h2>Activity log</h2>
+    <div class="backup panel"><p class="sub">Who added, edited or deleted what (latest 100).</p><div id="act-log"></div></div>
+    <h2>Display</h2>
+    <div class="backup panel">
+      <label for="dsp-theme">Theme<select id="dsp-theme"><option value="auto">Automatic</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+      <label class="chk"><input type="checkbox" id="dsp-notify"> Notify me when staff adds an expense (works while the app is open)</label>
+      <label for="dsp-fs">Text size<select id="dsp-fs"><option value="16">Normal</option><option value="18">Large</option><option value="20">Extra large</option></select></label>
+    </div>
     <h2>Import from Excel / CSV</h2>
     <div class="backup panel">
       <p class="sub">Upload old data from an Excel (.xlsx) or CSV file. The first row must be the column headings.</p>
@@ -458,6 +506,7 @@ th { background: color-mix(in srgb, var(--accent) 8%, var(--bg)); }
       <p class="sub full" id="pw-msg" role="status"></p>
       <p class="sub full">This login keeps this phone signed in. Data is not encrypted, so also keep a lock on your phone.</p>
     </form>
+    <p class="sub" id="app-ver">App version 3.3</p>
   </section>
 
   <section class="panel" id="p-staff" hidden>
@@ -543,6 +592,11 @@ th { background: color-mix(in srgb, var(--accent) 8%, var(--bg)); }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function sum(arr, f) { return arr.reduce(function (a, x) { return a + f(x); }, 0); }
   function expTotal(t) { return sum(t.exp, function (e) { return e.amt; }); }
+  function fuelTxt(t) { var o = []; if (t.km) o.push(t.km + " km"); if (t.litres) o.push(t.litres + " L diesel"); if (t.km && t.litres) o.push("average " + (t.km / t.litres).toFixed(2) + " km/l"); if (t.km && expTotal(t)) o.push("expense per km " + money(expTotal(t) / t.km)); return o.join(" · "); }
+  function invNo(t) {
+    if (!t.inv) { t.inv = 1 + trips.reduce(function (m, x) { return Math.max(m, x.inv || 0); }, 0); save(); }
+    return "NCS-" + String(t.inv).padStart(4, "0");
+  }
   function bill(t) { return t.freight + (t.div || 0); }
   function profit(t) { return bill(t) + (t.extra || 0) - expTotal(t); }
   function earn(t) { return bill(t) + (t.extra || 0); }
@@ -551,12 +605,13 @@ th { background: color-mix(in srgb, var(--accent) 8%, var(--bg)); }
   function inP(d, pre) { return !!d && String(d).indexOf(pre) === 0; }
   function cmpDate(a, b) { return a < b ? -1 : a > b ? 1 : 0; }
 
-  var trips = [], pays = [], gexp = [], accts = [], aent = [];
-  var ui = { tab: "trips", party: null, head: null, editTrip: null, editRow: null, confirm: null, rmode: "day", rval: today(), rfrom: "", rto: "", pf: "", pt: "", hf: "", ht: "", acct: null, af: "", at: "", editAcct: false };
+  var trips = [], pays = [], gexp = [], accts = [], aent = [], docs = [], actlog = [];
+  function stObj() { return { trips: trips, pays: pays, gexp: gexp, accts: accts, aent: aent, docs: docs, log: actlog }; }
+  var ui = { tab: "home", party: null, head: null, editTrip: null, editRow: null, confirm: null, rmode: "day", rval: today(), rfrom: "", rto: "", pf: "", pt: "", hf: "", ht: "", acct: null, af: "", at: "", editAcct: false };
   var restored = false;
   try {
     var raw = localStorage.getItem(KEY);
-    if (raw) { var o = JSON.parse(raw); trips = o.trips || []; pays = o.pays || []; gexp = o.gexp || []; accts = o.accts || []; aent = o.aent || []; restored = true; }
+    if (raw) { var o = JSON.parse(raw); trips = o.trips || []; pays = o.pays || []; gexp = o.gexp || []; accts = o.accts || []; aent = o.aent || []; docs = o.docs || []; actlog = o.log || []; restored = true; }
   } catch (e) {}
   if (!restored) {
     trips = [
@@ -576,8 +631,35 @@ th { background: color-mix(in srgb, var(--accent) 8%, var(--bg)); }
     trips[0].cash = 16000; trips[1].cash = 7000;
   }
   trips.forEach(function (t) { if (!t.date) t.date = today(); if (!t.exp) t.exp = []; });
-  function saveLocal() { try { localStorage.setItem(KEY, JSON.stringify({ trips: trips, pays: pays, gexp: gexp, accts: accts, aent: aent })); } catch (e) {} }
-  function save() { saveLocal(); syncPush(); }
+  function saveLocal() { try { localStorage.setItem(KEY, JSON.stringify(stObj())); } catch (e) {} }
+  var snap = null, logBy = null;
+  function logCols() { return { trips: trips, pays: pays, gexp: gexp, accts: accts, aent: aent, docs: docs }; }
+  function snapInit() { snap = {}; var c = logCols(); Object.keys(c).forEach(function (k) { var m = {}; c[k].forEach(function (x) { m[x.id] = JSON.stringify(x); }); snap[k] = m; }); }
+  function logLabel(col, x) {
+    if (col === "trips") return (x.party || NOPARTY) + " · " + x.from + " → " + x.to + " · " + x.veh;
+    if (col === "pays") return (x.kind === "bill" ? "Old bill " : "Payment ") + (x.party || NOPARTY) + " · " + money(x.amt || 0);
+    if (col === "gexp") return tl(x.head) + " · " + money(x.amt || 0) + (x.kind === "udhar" ? " (credit)" : x.kind === "pay" ? " (payment)" : "");
+    if (col === "accts") return "Account " + x.name;
+    if (col === "aent") return (x.kind === "in" ? "Deposit " : "Withdrawal ") + money(x.amt || 0);
+    return x.veh + " · " + x.item;
+  }
+  function logDiff() {
+    if (!snap) { snapInit(); return; }
+    var c = logCols(), by = logBy || (me ? me.user : "admin"), add = [], now = Date.now();
+    Object.keys(c).forEach(function (k) {
+      var cur = {}; c[k].forEach(function (x) { cur[x.id] = x; });
+      var old = snap[k] || {}, nw = {};
+      Object.keys(cur).forEach(function (id) {
+        var js = JSON.stringify(cur[id]); nw[id] = js;
+        if (!(id in old)) add.push({ ts: now, by: by, col: k, op: "Added", label: logLabel(k, cur[id]) });
+        else if (old[id] !== js) { var o = JSON.parse(old[id]); delete o.inv; var n2 = JSON.parse(js); delete n2.inv; if (JSON.stringify(o) !== JSON.stringify(n2)) add.push({ ts: now, by: by, col: k, op: "Edited", label: logLabel(k, cur[id]) }); }
+      });
+      Object.keys(old).forEach(function (id) { if (!(id in cur)) add.push({ ts: now, by: by, col: k, op: "Deleted", label: logLabel(k, JSON.parse(old[id])) }); });
+      snap[k] = nw;
+    });
+    if (add.length) actlog = add.reverse().concat(actlog).slice(0, 400);
+  }
+  function save() { logDiff(); saveLocal(); syncPush(); }
 
   function doneIn(pre) { return trips.filter(function (x) { return x.stage === "done" && inP(x.date, pre); }); }
 
@@ -621,7 +703,7 @@ th { background: color-mix(in srgb, var(--accent) 8%, var(--bg)); }
     pays.forEach(function (p) {
       if (pname(p) !== name) return;
       if (p.kind === "bill") e.push({ date: p.date, id: p.id, payId: p.id, payKind: "bill", text: "Old bill " + (p.note || ""), debit: p.amt, credit: 0 });
-      else e.push({ date: p.date, id: p.id, payId: p.id, text: "Payment received " + (p.note || ""), debit: 0, credit: p.amt });
+      else e.push({ date: p.date, id: p.id, payId: p.id, text: "Payment received " + (p.note || "") + (p.acct && acctById(p.acct) ? " (into " + acctById(p.acct).name + ")" : ""), debit: 0, credit: p.amt });
     });
     e.sort(function (a, b) { return cmpDate(a.date, b.date) || a.id - b.id; });
     var run = 0;
@@ -882,11 +964,14 @@ th { background: color-mix(in srgb, var(--accent) 8%, var(--bg)); }
       '<label class="full">Diversion note (where the vehicle went)<input name="dnote" value="' + esc(t.divNote || "") + '"></label>' +
       '<label>Extra income (not in party ledger)<input name="extra" type="number" min="0" value="' + (t.extra || 0) + '"></label>' +
       '<label class="full">Extra income note<input name="xnote" value="' + esc(t.extraNote || "") + '"></label>' +
+      '<label>Distance (km)<input name="km" type="number" min="0" value="' + (t.km || 0) + '"></label>' +
+      '<label>Diesel (litres)<input name="ltr" type="number" min="0" step="0.1" value="' + (t.litres || 0) + '"></label>' +
       '<label>Status<select name="stage">' + st + "</select></label>" +
       '<label class="full">Previous balance carried from last trip (can be negative)<input name="carry" type="number" step="1" value="' + (t.carry || 0) + '"></label>' +
       '<label class="full">New cash given to the driver<input name="cash" type="number" min="0" value="' + (t.cash || 0) + '"></label>' +
       '<label class="full">Cash remarks<textarea name="cnote">' + esc(t.cashNote || "") + '</textarea></label>' +
       '<label>Method of giving<select name="cmode"><option value="cash"' + (t.cashMode === "bank" ? "" : " selected") + '>Cash</option><option value="bank"' + (t.cashMode === "bank" ? " selected" : "") + '>Bank transfer</option></select></label>' +
+      '<label>Paid from account<select name="cacct"><option value="">— none —</option>' + accts.map(function (a) { return '<option value="' + a.id + '"' + (t.cashAcct === a.id ? " selected" : "") + ">" + esc(a.name) + "</option>"; }).join("") + "</select></label>" +
       '<div class="slipcell">Cash slip' + slipBtn("e" + t.id + ":cash", "Driver cash slip") + "</div>" +
       '<div class="full"><h2>Expenses</h2></div><div class="full">' + expRows(expMap(t.exp), "e" + t.id) + "</div>" +
       '<button class="primary" type="submit">Save</button><button type="button" data-act="cancel-edit">Cancel</button></form>';
@@ -899,6 +984,7 @@ th { background: color-mix(in srgb, var(--accent) 8%, var(--bg)); }
       '<label>Amount<input name="amt" type="number" min="1" required value="' + p.amt + '"></label>' +
       '<label>Date<input name="date" type="date" required value="' + esc(p.date) + '"></label>' +
       '<label>Type<select name="kind"><option value="rec"' + (p.kind === "bill" ? "" : " selected") + '>Payment received</option><option value="bill"' + (p.kind === "bill" ? " selected" : "") + '>Old bill</option></select></label>' +
+      '<label>Received in account<select name="acct"><option value="">— none —</option>' + accts.map(function (a) { return '<option value="' + a.id + '"' + (p.acct === a.id ? " selected" : "") + ">" + esc(a.name) + "</option>"; }).join("") + "</select></label>" +
       '<label>Details<input name="note" value="' + esc(p.note || "") + '"></label>' +
       '<button class="primary" type="submit">Saved</button><button type="button" data-act="cancel-edit">Cancel</button></form>';
   }
@@ -950,6 +1036,8 @@ th { background: color-mix(in srgb, var(--accent) 8%, var(--bg)); }
       h += '<div class="meta">' + esc(t.from) + " → " + esc(t.to) + " · " + esc(t.veh) + (t.drv ? " · " + esc(t.drv) : "") + " · <b>" + esc(t.date) + "</b> · <b>" + tcode(t) + "</b></div></div>";
       h += '<div><div class="price">' + money(t.freight) + (t.div ? '<div class="sub">+ ' + money(t.div) + ' diversion</div>' : "") + (t.extra ? '<div class="sub">+ ' + money(t.extra) + ' extra</div>' : "") + '</div><span class="chip ' + t.stage + '">' + LABELS[t.stage] + "</span></div></div>";
       h += '<div class="calc"><span>Expense: <b>' + money(ex) + '</b></span><span>Profit: <b class="' + cls(pr) + '">' + money(pr) + "</b></span></div>";
+      if (fuelTxt(t)) h += '<div class="meta">Fuel: ' + esc(fuelTxt(t)) + "</div>";
+      if (t.cashAcct && t.cashMode === "bank" && acctById(t.cashAcct)) h += '<div class="meta">Paid from account: ' + esc(acctById(t.cashAcct).name) + "</div>";
       if (t.divNote) h += '<div class="meta">Diversion note: ' + esc(t.divNote) + "</div>";
       if (t.extraNote) h += '<div class="meta">Extra income note: ' + esc(t.extraNote) + "</div>";
       var cs = cashSpent(t);
@@ -1137,6 +1225,8 @@ th { background: color-mix(in srgb, var(--accent) 8%, var(--bg)); }
   function lists() {
     $("dl-party").innerHTML = partyNames().filter(function (n) { return n !== NOPARTY; }).map(function (n) { return '<option value="' + esc(n) + '">'; }).join("");
     var v = {}; trips.forEach(function (t) { if (t.veh) v[t.veh] = 1; });
+    var pa = $("p-acct"), pv = pa.value; pa.innerHTML = '<option value="">— not recorded in any account —</option>' + accts.map(function (a) { return '<option value="' + a.id + '">' + esc(a.name) + (a.type === "cash" ? " (cash)" : "") + "</option>"; }).join(""); pa.value = pv;
+    var ca = $("t-cacct"), cv = ca.value; ca.innerHTML = '<option value="">— none —</option>' + accts.map(function (a) { return '<option value="' + a.id + '">' + esc(a.name) + "</option>"; }).join(""); ca.value = cv;
     $("dl-veh").innerHTML = Object.keys(v).map(function (n) { return '<option value="' + esc(n) + '">'; }).join("");
   }
 
@@ -1145,6 +1235,9 @@ th { background: color-mix(in srgb, var(--accent) 8%, var(--bg)); }
     $("u-name").textContent = n;
     $("u-av").textContent = n ? n.charAt(0).toUpperCase() : "?";
     $("u-role").textContent = role === "staff" ? "Staff" : "Admin";
+    var al = $("act-log");
+    if (al && role !== "staff") al.innerHTML = actlog.length ? '<div class="scroll"><table style="min-width:360px"><tr><th>When</th><th>By</th><th>Action</th><th>Item</th></tr>' + actlog.slice(0, 100).map(function (x) { var d = new Date(x.ts); return "<tr><td class='n'>" + esc(ymd(d) + " " + pad(d.getHours()) + ":" + pad(d.getMinutes())) + "</td><td>" + esc(x.by) + "</td><td><b class='" + (x.op === "Deleted" ? "neg" : "") + "'>" + esc(x.op) + "</b></td><td>" + esc(x.label) + "</td></tr>"; }).join("") + "</table></div>" : '<div class="empty">Nothing recorded yet.</div>';
+    var dn = $("dsp-notify"); if (dn) { var on = false; try { on = localStorage.getItem("ncs-notify") === "1" && "Notification" in window && Notification.permission === "granted"; } catch (e) {} dn.checked = on; }
     $("acct-info").textContent = fbOn() ? "Connected to server" : "Only on this phone (not connected to the server)";
   }
   function tcode(t) { return "#" + String(t.id).slice(-4); }
@@ -1167,7 +1260,9 @@ th { background: color-mix(in srgb, var(--accent) 8%, var(--bg)); }
     var names = headNames(), hs = $("s-head");
     if (hs.options.length !== names.length) hs.innerHTML = names.map(function (k) { return '<option value="' + esc(k) + '">' + esc(k) + "</option>"; }).join("");
     var rows = [];
-    if (fbOn()) { rows = fbRows.slice(); outbox().forEach(function (o) { rows.push({ date: o.date, id: o.ts, head: tl(o.head), amt: o.amt, udhar: o.kind === "udhar", text: (o.note || "") + " · (pending to send)" }); }); }
+    $("staff-form").hidden = fbOn() && fbPerm.add === false;
+    if (fbOn() && fbPerm.add === false) { var pn0 = $("perm-note"); if (!pn0) { pn0 = document.createElement("div"); pn0.id = "perm-note"; pn0.className = "note"; $("staff-form").parentNode.insertBefore(pn0, $("staff-form")); } pn0.textContent = "The admin has turned off adding expenses for your account."; } else if ($("perm-note")) $("perm-note").remove();
+    if (fbOn()) { rows = fbRows.slice(); if (fbPerm.seeAll === false && fbSess) { var mine = String(fbSess.name || (me && me.user) || "").toLowerCase(); rows = rows.filter(function (r) { return String(r.by || "").toLowerCase() === mine; }); } outbox().forEach(function (o) { rows.push({ date: o.date, id: o.ts, head: tl(o.head), amt: o.amt, udhar: o.kind === "udhar", text: (o.note || "") + " · (pending to send)" }); }); }
     else gexp.forEach(function (g) { if (g.kind !== "pay") rows.push({ date: g.date, id: g.id, head: tl(g.head), amt: g.amt, udhar: g.kind === "udhar", text: (g.note || "") + (g.by ? " · " + g.by : "") }); });
     if (!fbOn()) trips.forEach(function (t) { t.exp.forEach(function (x) { rows.push({ date: t.date, id: t.id, head: tl(x.type), amt: x.amt, udhar: !!x.udhar, text: t.from + " → " + t.to + " · " + t.veh }); }); });
     rows.sort(function (a, b) { return cmpDate(b.date, a.date) || b.id - a.id; });
@@ -1190,12 +1285,13 @@ th { background: color-mix(in srgb, var(--accent) 8%, var(--bg)); }
   function render() {
     updCarry();
     lists();
-    if (isStaff()) { if (ui.tab !== "users") ui.tab = "staff"; } else if (ui.tab === "staff") ui.tab = "trips";
-    ["trips", "done", "party", "heads", "accts", "report", "users", "staff"].forEach(function (k) { $("p-" + k).hidden = ui.tab !== k; });
+    if (isStaff()) { if (ui.tab !== "users") ui.tab = "staff"; } else if (ui.tab === "staff") ui.tab = "home";
+    ["home", "trips", "done", "party", "heads", "accts", "report", "users", "staff"].forEach(function (k) { $("p-" + k).hidden = ui.tab !== k; });
     document.querySelector(".tabs").classList.toggle("two", isStaff());
     Array.prototype.forEach.call(document.querySelectorAll(".tabs button"), function (b) { b.hidden = isStaff() ? !(b.dataset.tab === "staff" || b.dataset.tab === "users") : b.dataset.tab === "staff"; });
     Array.prototype.forEach.call(document.querySelectorAll(".tabs button"), function (b) { b.setAttribute("aria-selected", String(b.dataset.tab === ui.tab)); });
-    if (ui.tab === "trips" || ui.tab === "done") renderTrips();
+    if (ui.tab === "home") renderHome();
+    else if (ui.tab === "trips" || ui.tab === "done") renderTrips();
     else if (ui.tab === "party") renderParty();
     else if (ui.tab === "heads") renderHeads();
     else if (ui.tab === "staff") renderStaff();
@@ -1209,9 +1305,15 @@ th { background: color-mix(in srgb, var(--accent) 8%, var(--bg)); }
   /* ---------- Bank / cash accounts ---------- */
   function acctById(id) { return accts.filter(function (a) { return a.id === id; })[0]; }
   function aDelta(x) { return x.kind === "in" ? x.amt : -x.amt; }
-  function acctBal(id) { var a = acctById(id); return (a ? Number(a.opening) || 0 : 0) + sum(aent.filter(function (x) { return x.acct === id; }), aDelta); }
+  function aentAll() {
+    var v = [];
+    trips.forEach(function (t) { if (t.cashMode === "bank" && t.cashAcct && (t.cash || 0) > 0 && acctById(t.cashAcct)) v.push({ id: t.id + 0.5, acct: t.cashAcct, kind: "out", amt: t.cash, date: t.date, note: "Driver cash for trip " + t.from + " → " + t.to + " · " + t.veh, virt: true }); });
+    pays.forEach(function (p) { if (p.kind !== "bill" && p.acct && p.amt > 0 && acctById(p.acct)) v.push({ id: p.id + 0.25, acct: p.acct, kind: "in", amt: p.amt, date: p.date, note: "Received from " + (p.party || NOPARTY) + (p.note ? " · " + p.note : ""), virt: true }); });
+    return aent.concat(v);
+  }
+  function acctBal(id) { var a = acctById(id); return (a ? Number(a.opening) || 0 : 0) + sum(aentAll().filter(function (x) { return x.acct === id; }), aDelta); }
   function acctEntries(id) {
-    var e = aent.filter(function (x) { return x.acct === id; }).sort(function (a, b) { return cmpDate(a.date, b.date) || a.id - b.id; });
+    var e = aentAll().filter(function (x) { return x.acct === id; }).sort(function (a, b) { return cmpDate(a.date, b.date) || a.id - b.id; });
     var run = 0, ac = acctById(id); run = ac ? Number(ac.opening) || 0 : 0;
     e.forEach(function (x) { run += aDelta(x); x.bal = run; });
     return e;
@@ -1224,7 +1326,7 @@ th { background: color-mix(in srgb, var(--accent) 8%, var(--bg)); }
     var ti = sum(rows, function (x) { return x.kind === "in" ? x.amt : 0; }), to = sum(rows, function (x) { return x.kind === "out" ? x.amt : 0; });
     return { ac: ac, from: ui.af, to: ui.at, opening: opening, rows: rows, ti: ti, to: to, close: opening + ti - to };
   }
-  function aRowText(x) { return (x.xid ? (x.kind === "out" ? "Transfer to " : "Transfer from ") + ((acctById(x.peer) || {}).name || "account") : (x.kind === "in" ? "Deposit" : "Withdrawal")) + (x.note ? " - " + x.note : ""); }
+  function aRowText(x) { return x.virt ? x.note : (x.xid ? (x.kind === "out" ? "Transfer to " : "Transfer from ") + ((acctById(x.peer) || {}).name || "account") : (x.kind === "in" ? "Deposit" : "Withdrawal")) + (x.note ? " - " + x.note : ""); }
   function aEditForm(x) {
     return '<form class="rowform" data-form="ac-edit-row" data-id="' + x.id + '">' +
       '<label>Date<input name="date" type="date" required value="' + esc(x.date) + '"></label>' +
@@ -1260,8 +1362,8 @@ th { background: color-mix(in srgb, var(--accent) 8%, var(--bg)); }
       h += m.rows.map(function (x) {
         var key = "a" + x.id;
         var row = "<tr><td class='n'>" + esc(x.date) + "</td><td>" + esc(aRowText(x)) + "</td><td class='n'>" + (x.kind === "in" ? money(x.amt) : "") + "</td><td class='n'>" + (x.kind === "out" ? money(x.amt) : "") + "</td><td class='n'><b class='" + (x.bal < 0 ? "neg" : "") + "'>" + money(x.bal) + "</b></td><td style='white-space:nowrap'>" +
-          '<button type="button" class="link" data-act="ac-edit-row" data-key="' + key + '">Edit</button> <button type="button" class="link dl" data-act="ac-del-row" data-id="' + x.id + '">' + (ui.confirm === key ? "Sure?" : "Delete") + "</button></td></tr>";
-        if (ui.editRow === key) row += '<tr><td colspan="6">' + aEditForm(x) + "</td></tr>";
+          (x.virt ? "<small>auto entry</small>" : '<button type="button" class="link" data-act="ac-edit-row" data-key="' + key + '">Edit</button> <button type="button" class="link dl" data-act="ac-del-row" data-id="' + x.id + '">' + (ui.confirm === key ? "Sure?" : "Delete") + "</button>") + "</td></tr>";
+        if (ui.editRow === key && !x.virt) row += '<tr><td colspan="6">' + aEditForm(x) + "</td></tr>";
         return row;
       }).join("");
       h += "<tr><td></td><td><b>Total</b></td><td class='n'><b>" + money(m.ti) + "</b></td><td class='n'><b>" + money(m.to) + "</b></td><td class='n'><b>" + money(m.close) + "</b></td><td></td></tr></table></div>";
@@ -1354,10 +1456,7 @@ th { background: color-mix(in srgb, var(--accent) 8%, var(--bg)); }
     copyPlain(text, function (ok) { if (ok) toast("Copied. Paste it in WhatsApp."); else showSheet(text); });
   }
   function downloadFile(name, mime, content) {
-    var a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([content], { type: mime + ";charset=utf-8" }));
-    a.download = name; document.body.appendChild(a); a.click();
-    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+    saveBlob(name, new Blob([content], { type: mime + ";charset=utf-8" }));
   }
   function printWeb(title, html) {
     var fr = document.createElement("iframe");
@@ -1415,9 +1514,10 @@ th { background: color-mix(in srgb, var(--accent) 8%, var(--bg)); }
 
   /* trip */
   function tripTextEn(t, full) {
-    var L = ["*" + CO_EN + "*", full ? "TRIP REPORT" : "TRIP BILL", "Trip " + tcode(t), "", "Date: " + t.date, "Party: " + pn(t), "Goods: " + t.goods, "Route: " + arrow(t), "Vehicle: " + t.veh + (t.drv ? " | Driver: " + t.drv : ""), "Freight: " + money(t.freight)];
+    var L = ["*" + CO_EN + "*", full ? "TRIP REPORT" : "TRIP BILL", "Trip " + tcode(t), "Invoice No: " + invNo(t), "", "Date: " + t.date, "Party: " + pn(t), "Goods: " + t.goods, "Route: " + arrow(t), "Vehicle: " + t.veh + (t.drv ? " | Driver: " + t.drv : ""), "Freight: " + money(t.freight)];
     if (t.div) L.push("Diversion / extra km" + (t.divNote ? " (" + t.divNote + ")" : "") + ": " + money(t.div), "Total bill: " + money(bill(t)));
-    if (t.extra) L.push("Extra income (not in party ledger): " + money(t.extra) + (t.extraNote ? " - " + t.extraNote : ""));
+    if (full && t.extra) L.push("Extra income (not in party ledger): " + money(t.extra) + (t.extraNote ? " - " + t.extraNote : ""));
+    if (full && fuelTxt(t)) L.push("Fuel: " + fuelTxt(t));
     if (full) {
       if (t.exp.length) { L.push("", "Expenses:"); t.exp.forEach(function (e) { L.push("- " + tl(e.type) + ": " + money(e.amt) + (e.udhar ? " (credit)" : "")); }); }
       L.push("Total expenses: " + money(expTotal(t)), "Profit: " + money(profit(t)));
@@ -1428,7 +1528,7 @@ th { background: color-mix(in srgb, var(--accent) 8%, var(--bg)); }
   }
   function tripBodyEn(t, full) {
     var kv = function (k, v) { return "<tr><th>" + k + "</th><td>" + v + "</td></tr>"; };
-    var h = "<h2>" + (full ? "Trip Report" : "Trip Bill") + " &middot; " + tcode(t) + '</h2><table class="kv">' + kv("Date", esc(t.date)) + kv("Party", esc(pn(t))) + kv("Goods", esc(t.goods)) + kv("Route", esc(arrow(t))) + kv("Vehicle", esc(t.veh) + (t.drv ? " &middot; Driver: " + esc(t.drv) : "")) + kv("Status", STAGE_EN[t.stage]) + kv("Freight", "<b>" + money(t.freight) + "</b>") + (t.div ? kv("Diversion / extra km", "<b>" + money(t.div) + "</b>" + (t.divNote ? " &middot; " + esc(t.divNote) : "")) + kv("Total bill", "<b>" + money(bill(t)) + "</b>") : "") + (t.extra ? kv("Extra income", "<b>" + money(t.extra) + "</b>" + (t.extraNote ? " &middot; " + esc(t.extraNote) : "")) : "") + "</table>";
+    var h = "<h2>" + (full ? "Trip Report" : "Trip Bill") + " &middot; " + tcode(t) + '</h2><table class="kv">' + kv("Invoice no.", invNo(t)) + kv("Date", esc(t.date)) + kv("Party", esc(pn(t))) + kv("Goods", esc(t.goods)) + kv("Route", esc(arrow(t))) + kv("Vehicle", esc(t.veh) + (t.drv ? " &middot; Driver: " + esc(t.drv) : "")) + kv("Status", STAGE_EN[t.stage]) + kv("Freight", "<b>" + money(t.freight) + "</b>") + (t.div ? kv("Diversion / extra km", "<b>" + money(t.div) + "</b>" + (t.divNote ? " &middot; " + esc(t.divNote) : "")) + kv("Total bill", "<b>" + money(bill(t)) + "</b>") : "") + (full && t.extra ? kv("Extra income", "<b>" + money(t.extra) + "</b>" + (t.extraNote ? " &middot; " + esc(t.extraNote) : "")) : "") + "</table>";
     if (full) {
       h += "<h2>Expenses</h2>" + (t.exp.length ? tbl(["Head", "Type", "Amount"], t.exp.map(function (e) { return tr([esc(tl(e.type)), e.udhar ? "Credit" : "Cash", money(e.amt)], [2]); }).concat([tr(["Total", "", money(expTotal(t))], [2], "tot")]), [2]) : '<div class="empty">No expenses recorded.</div>');
       var cs = cashSpent(t), pr = profit(t);
@@ -1444,7 +1544,7 @@ th { background: color-mix(in srgb, var(--accent) 8%, var(--bg)); }
     var tb = sum(r.rows, function (x) { return x.debit; }), tc = sum(r.rows, function (x) { return x.credit; });
     return { name: ui.party === NOPARTY ? "Cash / no name" : ui.party, from: ui.pf, to: ui.pt, opening: r.opening, rows: r.rows, tb: tb, tc: tc, close: r.opening + tb - tc };
   }
-  function partyRowText(x) { return x.payKind === "bill" ? "Old bill" + ((x.text || "").replace(/^Old bill\s*/, "") ? " - " + x.text.replace(/^Old bill\s*/, "") : "") : x.payId ? "Payment received" + ((x.text || "").replace(/^Received\s*/, "") ? " - " + x.text.replace(/^Received\s*/, "") : "") : String(x.text).replace(/ → /g, " → "); }
+  function partyRowText(x) { return x.payKind === "bill" ? "Old bill" + ((x.text || "").replace(/^Old bill\s*/, "") ? " - " + x.text.replace(/^Old bill\s*/, "") : "") : x.payId ? "Payment received" + ((x.text || "").replace(/^Payment received\s*/, "") ? " - " + x.text.replace(/^Payment received\s*/, "") : "") : String(x.text).replace(/ → /g, " → "); }
   function partyTextEn(p) {
     var L = ["*" + CO_EN + "*", "PARTY LEDGER: " + p.name + rangeEn(p.from, p.to), ""];
     if (p.from) L.push("Opening balance: " + money(p.opening));
@@ -1768,7 +1868,233 @@ th { background: color-mix(in srgb, var(--accent) 8%, var(--bg)); }
     if (ev.target.id === "imp-type") { impKind = ev.target.value; impRows = null; $("imp-prev").innerHTML = ""; $("imp-go").hidden = true; impMsg(""); $("imp-file").value = ""; impInfo(); return; }
     if (ev.target.id === "imp-file") { if (!isStaff() && ev.target.files && ev.target.files[0]) impRead(ev.target.files[0]); }
   });
-  function backupJson() { return JSON.stringify({ app: "new-chaudhry-cargo", v: 2, trips: trips, pays: pays, gexp: gexp, accts: accts, aent: aent }); }
+  /* ---------- Home dashboard, search, reminders, drivers, docs ---------- */
+  var DOCITEMS = ["Route permit", "Fitness certificate", "Token tax", "Insurance", "Tracker renewal", "Tyre change", "Oil change", "Service / maintenance", "Other"];
+  function addDays(d, n) { var x = new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); return ymd(x); }
+  function daysTo(due) { var a = new Date(due + "T00:00:00"), b = new Date(today() + "T00:00:00"); return Math.round((a - b) / 864e5); }
+  function doneTrips(from, to) { return trips.filter(function (t) { return t.stage === "done" && (!from || t.date >= from) && (!to || t.date <= to); }); }
+  function overdueList() {
+    var out = [];
+    partyNames().forEach(function (n) {
+      if (n === NOPARTY) return;
+      var e = entries(n), cr = sum(e, function (x) { return x.credit; }), debs = e.filter(function (x) { return x.debit > 0; }).sort(function (a, b) { return cmpDate(a.date, b.date) || a.id - b.id; }), bal = sum(e, function (x) { return x.debit - x.credit; });
+      if (bal <= 0) return;
+      var left = cr, oldest = null;
+      for (var i = 0; i < debs.length; i++) { if (left >= debs[i].debit) { left -= debs[i].debit; } else { oldest = debs[i].date; break; } }
+      if (!oldest) return;
+      var age = -daysTo(oldest);
+      if (age >= 30) out.push({ name: n, bal: bal, since: oldest, age: age });
+    });
+    return out.sort(function (a, b) { return b.age - a.age; });
+  }
+  function driverRows() {
+    var m = {};
+    trips.forEach(function (t) {
+      var d = (t.drv || "").trim(); if (!d) return;
+      var k = d.toLowerCase(), r = m[k] || (m[k] = { name: d, n: 0, given: 0, spent: 0, last: null });
+      r.n++; r.given += t.cash || 0; r.spent += cashSpent(t);
+      if (!t.imp && (!r.last || cmpDate(t.date, r.last.date) > 0 || (t.date === r.last.date && t.id > r.last.id))) r.last = t;
+    });
+    return Object.keys(m).map(function (k) { var r = m[k]; r.bal = r.last ? cashLeft(r.last) : 0; return r; }).sort(function (a, b) { return a.name.localeCompare(b.name); });
+  }
+  function monthProfit() {
+    var out = [], now = new Date(), i;
+    for (i = 5; i >= 0; i--) {
+      var d = new Date(now.getFullYear(), now.getMonth() - i, 1), key = d.getFullYear() + "-" + pad(d.getMonth() + 1);
+      out.push({ key: key, label: d.toLocaleString("en-US", { month: "short" }), v: sum(doneTrips(key + "-01", key + "-31"), profit) });
+    }
+    return out;
+  }
+  function chartSvg(rows) {
+    var mx = Math.max.apply(null, rows.map(function (r) { return Math.abs(r.v); }).concat([1])), W = 320, H = 150, bw = 34, gap = (W - bw * rows.length) / (rows.length + 1), base = 105, scale = 80 / mx, s = '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Trip profit by month" style="width:100%;height:auto">';
+    s += '<line x1="0" y1="' + base + '" x2="' + W + '" y2="' + base + '" stroke="currentColor" opacity=".25"/>';
+    rows.forEach(function (r, i) {
+      var x = gap + i * (bw + gap), h = Math.max(2, Math.abs(r.v) * scale), y = r.v >= 0 ? base - h : base;
+      s += '<rect x="' + x + '" y="' + y + '" width="' + bw + '" height="' + h + '" rx="4" fill="' + (r.v >= 0 ? "var(--accent)" : "var(--danger)") + '"/>';
+      s += '<text x="' + (x + bw / 2) + '" y="' + (r.v >= 0 ? y - 4 : y + h + 11) + '" font-size="9" text-anchor="middle" fill="currentColor">' + (Math.abs(r.v) >= 1000 ? Math.round(r.v / 1000) + "k" : Math.round(r.v)) + "</text>";
+      s += '<text x="' + (x + bw / 2) + '" y="' + (H - 12) + '" font-size="10" text-anchor="middle" fill="currentColor" opacity=".7">' + esc(r.label) + "</text>";
+    });
+    return s + "</svg>";
+  }
+  function searchTrips(q) {
+    var terms = q.toLowerCase().split(/\s+/).filter(Boolean);
+    if (!terms.length) return [];
+    return trips.filter(function (t) {
+      var hay = [t.date, pname(t), t.goods, t.from, t.to, t.veh, t.drv, String(t.freight), t.divNote, t.extraNote, t.cashNote, LABELS[t.stage]].join(" ").toLowerCase();
+      return terms.every(function (w) { return hay.indexOf(w) >= 0; });
+    }).sort(function (a, b) { return cmpDate(b.date, a.date) || b.id - a.id; });
+  }
+  function renderSearch() {
+    var q = $("hm-q").value.trim(), el = $("hm-search");
+    if (!q) { el.innerHTML = ""; return; }
+    var r = searchTrips(q), pn = partyNames().filter(function (n) { return n.toLowerCase().indexOf(q.toLowerCase()) >= 0 && n !== NOPARTY; }).slice(0, 5), h = "";
+    if (pn.length) h += "<p class='sub'>Parties: " + pn.map(function (n) { var b = sum(entries(n), function (x) { return x.debit - x.credit; }); return "<b>" + esc(n) + "</b> (" + (b > 0 ? "receivable " + money(b) : b < 0 ? "advance " + money(-b) : "settled") + ")"; }).join(" · ") + "</p>";
+    h += r.length ? '<div class="scroll"><table style="min-width:420px"><tr><th>Date</th><th>Party</th><th>Route</th><th>Vehicle</th><th>Freight</th><th>Status</th></tr>' + r.slice(0, 30).map(function (t) { return "<tr><td class='n'>" + esc(t.date) + "</td><td>" + esc(pname(t)) + "</td><td>" + esc(t.from + " → " + t.to) + "</td><td>" + esc(t.veh) + "</td><td class='n'>" + money(t.freight) + "</td><td>" + esc(LABELS[t.stage]) + "</td></tr>"; }).join("") + "</table></div>" + (r.length > 30 ? '<p class="sub">Showing 30 of ' + r.length + ".</p>" : "") : (pn.length ? "" : '<div class="empty">Nothing found.</div>');
+    el.innerHTML = h;
+  }
+  function renderHome() {
+    var td = today(), d0 = new Date(), wk = addDays(d0, -6), mo = td.slice(0, 8) + "01";
+    var recv = sum(partyNames().filter(function (n) { return n !== NOPARTY; }), function (n) { var b = sum(entries(n), function (x) { return x.debit - x.credit; }); return b > 0 ? b : 0; });
+    var bank = sum(accts, function (a) { return acctBal(a.id); }), dd = docsSorted(), soon = dd.filter(function (x) { return daysTo(x.due) <= 15; }).length, ov = overdueList();
+    $("hm-tiles").innerHTML = tile("Today's profit", money(sum(doneTrips(td, td), profit))) + tile("Last 7 days", money(sum(doneTrips(wk, td), profit))) + tile("This month", money(sum(doneTrips(mo, td), profit))) +
+      tile("Party receivable", money(recv)) + tile("Bank + cash", money(bank)) + tile("Alerts", String(ov.length + soon));
+    $("hm-chart").innerHTML = chartSvg(monthProfit());
+    $("hm-over").innerHTML = ov.length ? '<div class="scroll"><table style="min-width:340px"><tr><th>Party</th><th>Balance</th><th>Oldest unpaid</th><th></th></tr>' + ov.map(function (o) { return "<tr><td>" + esc(o.name) + "</td><td class='n'><b class='neg'>" + money(o.bal) + "</b></td><td class='n'>" + esc(o.since) + " (" + o.age + " d)</td><td><button type='button' class='link' data-act='hm-wa' data-party='" + esc(o.name) + "'>WhatsApp reminder</button></td></tr>"; }).join("") + "</table></div>" : '<div class="empty">No party has a bill older than 30 days unpaid.</div>';
+    $("hm-docs").innerHTML = dd.length ? '<div class="scroll"><table style="min-width:340px"><tr><th>Vehicle</th><th>Item</th><th>Due</th><th>Status</th><th></th></tr>' + dd.map(function (x) {
+      var n = daysTo(x.due), st = n < 0 ? "<b class='neg'>Overdue by " + (-n) + " d</b>" : n <= 15 ? "<b style='color:var(--amber)'>Due in " + n + " d</b>" : n + " days left";
+      return "<tr><td>" + esc(x.veh) + "</td><td>" + esc(x.item) + (x.note ? "<br><small>" + esc(x.note) + "</small>" : "") + "</td><td class='n'>" + esc(x.due) + "</td><td>" + st + "</td><td><button type='button' class='link dl' data-act='doc-del' data-id='" + x.id + "'>" + (ui.confirm === "doc" + x.id ? "Sure?" : "Done / delete") + "</button></td></tr>";
+    }).join("") + "</table></div>" : '<div class="empty">No reminders yet. Add a permit, fitness, tax or service date above.</div>';
+    var dr = driverRows();
+    $("hm-drv").innerHTML = dr.length ? '<div class="scroll"><table style="min-width:360px"><tr><th>Driver</th><th>Trips</th><th>Cash given</th><th>Cash spent</th><th>Balance</th></tr>' + dr.map(function (r) { return "<tr><td>" + esc(r.name) + "</td><td class='n'>" + r.n + "</td><td class='n'>" + money(r.given) + "</td><td class='n'>" + money(r.spent) + "</td><td class='n'><b class='" + (r.bal < 0 ? "neg" : "pos") + "'>" + money(r.bal) + "</b></td></tr>"; }).join("") + "</table></div><p class='sub'>Balance = cash left with the driver after his latest trip (old imported trips are not counted).</p>" : '<div class="empty">No drivers yet. Enter a driver name on trips.</div>';
+    renderSearch();
+  }
+  function docsSorted() { return docs.slice().sort(function (a, b) { return cmpDate(a.due, b.due); }); }
+  document.addEventListener("click", function (ev) {
+    var b = ev.target.closest("button"); if (!b || isStaff()) return;
+    if (b.dataset.act === "hm-wa") {
+      var n = b.dataset.party, o = overdueList().filter(function (x) { return x.name === n; })[0]; if (!o) return;
+      var msg = "Assalam o Alaikum " + n + ",\nThis is a reminder from New Chaudhry Cargo Service. Your outstanding balance is " + money(o.bal) + " (oldest unpaid bill dated " + o.since + "). Please arrange the payment. Thank you.";
+      window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank");
+    } else if (b.dataset.act === "doc-del") {
+      var key = "doc" + b.dataset.id;
+      if (ui.confirm === key) { docs = docs.filter(function (x) { return String(x.id) !== b.dataset.id; }); ui.confirm = null; save(); } else ui.confirm = key;
+      renderHome();
+    }
+  });
+  document.addEventListener("submit", function (ev) {
+    if (ev.target.id !== "doc-form") return;
+    ev.preventDefault(); if (isStaff()) return;
+    var v = $("dc-veh").value.trim(), it = $("dc-item").value, due = $("dc-due").value;
+    if (!v || !due) return;
+    docs.push({ id: Date.now(), veh: v, item: it, due: due, note: $("dc-note").value.trim() });
+    ev.target.reset(); save(); renderHome();
+  });
+  document.addEventListener("input", function (ev) { if (ev.target.id === "hm-q") renderSearch(); });
+  /* ---------- Excel export (.xlsx writer, no library) ---------- */
+  var crcT = null;
+  function crc32(u8) {
+    if (!crcT) { crcT = []; for (var n = 0; n < 256; n++) { var c = n; for (var k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; crcT[n] = c >>> 0; } }
+    var r = 0xFFFFFFFF; for (var i = 0; i < u8.length; i++) r = crcT[(r ^ u8[i]) & 255] ^ (r >>> 8); return (r ^ 0xFFFFFFFF) >>> 0;
+  }
+  function zipStore(files) {
+    var enc = new TextEncoder(), parts = [], cd = [], off = 0;
+    function u16(v) { return [v & 255, (v >> 8) & 255]; } function u32(v) { return [v & 255, (v >>> 8) & 255, (v >>> 16) & 255, (v >>> 24) & 255]; }
+    files.forEach(function (f) {
+      var nm = enc.encode(f.name), d = enc.encode(f.data), crc = crc32(d);
+      var lh = [0x50, 0x4b, 3, 4].concat(u16(20), u16(0x0800), u16(0), u16(0), u16(0x21), u32(crc), u32(d.length), u32(d.length), u16(nm.length), u16(0));
+      parts.push(new Uint8Array(lh), nm, d);
+      cd.push({ nm: nm, crc: crc, len: d.length, off: off });
+      off += lh.length + nm.length + d.length;
+    });
+    var cdStart = off, cdLen = 0;
+    cd.forEach(function (c) {
+      var h = [0x50, 0x4b, 1, 2].concat(u16(20), u16(20), u16(0x0800), u16(0), u16(0), u16(0x21), u32(c.crc), u32(c.len), u32(c.len), u16(c.nm.length), u16(0), u16(0), u16(0), u16(0), u32(0), u32(c.off));
+      parts.push(new Uint8Array(h), c.nm); cdLen += h.length + c.nm.length;
+    });
+    parts.push(new Uint8Array([0x50, 0x4b, 5, 6].concat(u16(0), u16(0), u16(cd.length), u16(cd.length), u32(cdLen), u32(cdStart), u16(0))));
+    return new Blob(parts, { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+  }
+  function xmlEsc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, ""); }
+  function colName(i) { var s = ""; i++; while (i > 0) { var m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; }
+  function xlsxBlob(sheetName, rows) {
+    var sd = rows.map(function (r, ri) {
+      return '<row r="' + (ri + 1) + '">' + r.map(function (v, ci) {
+        var ref = colName(ci) + (ri + 1), st = ri === 0 ? ' s="1"' : "";
+        if (typeof v === "number" && isFinite(v)) return '<c r="' + ref + '"' + st + "><v>" + v + "</v></c>";
+        return '<c r="' + ref + '" t="inlineStr"' + st + "><is><t>" + xmlEsc(v == null ? "" : v) + "</t></is></c>";
+      }).join("") + "</row>";
+    }).join("");
+    var wid = rows[0] ? '<cols>' + rows[0].map(function (_, i) { return '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="18" customWidth="1"/>'; }).join("") + "</cols>" : "";
+    return zipStore([
+      { name: "[Content_Types].xml", data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>' },
+      { name: "_rels/.rels", data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>' },
+      { name: "xl/workbook.xml", data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="' + xmlEsc(sheetName) + '" sheetId="1" r:id="rId1"/></sheets></workbook>' },
+      { name: "xl/_rels/workbook.xml.rels", data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>' },
+      { name: "xl/styles.xml", data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs></styleSheet>' },
+      { name: "xl/worksheets/sheet1.xml", data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' + wid + "<sheetData>" + sd + "</sheetData></worksheet>" }
+    ]);
+  }
+  function exportRows(kind) {
+    var r = [];
+    if (kind === "trips") {
+      r.push(["Date", "Party", "Goods", "From", "To", "Vehicle", "Driver", "Freight", "Diversion", "Extra income", "Cash given", "Previous balance", "Km", "Litres", "Status", "Total expenses", "Profit"]);
+      trips.slice().sort(function (a, b) { return cmpDate(a.date, b.date) || a.id - b.id; }).forEach(function (t) { r.push([t.date, pname(t), t.goods, t.from, t.to, t.veh, t.drv || "", t.freight, t.div || 0, t.extra || 0, t.cash || 0, t.carry || 0, t.km || 0, t.litres || 0, LABELS[t.stage], expTotal(t), profit(t)]); });
+    } else if (kind === "party") {
+      r.push(["Date", "Party", "Details", "Debit (billed)", "Credit (received)", "Balance"]);
+      partyNames().forEach(function (n) { entries(n).forEach(function (x) { r.push([x.date, n, x.text, x.debit, x.credit, x.bal]); }); });
+    } else if (kind === "exp") {
+      r.push(["Date", "Head", "Type", "Amount", "Trip / note"]);
+      var rows = [];
+      trips.forEach(function (t) { t.exp.forEach(function (e) { rows.push([t.date, tl(e.type), e.udhar ? "Credit" : "Cash", e.amt, t.from + " → " + t.to + " · " + t.veh]); }); });
+      gexp.forEach(function (g) { rows.push([g.date, tl(g.head), g.kind === "udhar" ? "Credit / old balance" : g.kind === "pay" ? "Payment" : "Cash", g.amt, g.note || ""]); });
+      rows.sort(function (a, b) { return cmpDate(a[0], b[0]); }).forEach(function (x) { r.push(x); });
+    } else {
+      r.push(["Date", "Account", "Type", "Amount", "Details"]);
+      accts.forEach(function (a) { r.push(["", a.name, "Opening balance", Number(a.opening) || 0, ""]); acctEntries(a.id).forEach(function (x) { r.push([x.date, a.name, x.kind === "in" ? "In" : "Out", x.amt, aRowText(x)]); }); });
+    }
+    return r;
+  }
+  function exportXlsx(kind) {
+    var rows = exportRows(kind), name = { trips: "Trips", party: "Party ledger", exp: "Expense ledger", bank: "Bank accounts" }[kind];
+    saveBlob("NCCS-" + kind + "-" + today() + ".xlsx", xlsxBlob(name, rows));
+    toast(rows.length - 1 + " rows exported.");
+  }
+  /* ---------- Display settings ---------- */
+  function applyDisplay() {
+    var th = "auto", fs = "16";
+    try { th = localStorage.getItem("ncs-theme") || "auto"; fs = localStorage.getItem("ncs-fs") || "16"; } catch (e) {}
+    if (th === "auto") document.documentElement.removeAttribute("data-theme"); else document.documentElement.setAttribute("data-theme", th);
+    document.documentElement.style.fontSize = fs + "px"; document.body.style.fontSize = fs + "px";
+    if ($("dsp-theme")) { $("dsp-theme").value = th; $("dsp-fs").value = fs; }
+  }
+  document.addEventListener("change", function (ev) {
+    if (ev.target.id === "dsp-theme" || ev.target.id === "dsp-fs") { try { localStorage.setItem(ev.target.id === "dsp-theme" ? "ncs-theme" : "ncs-fs", ev.target.value); } catch (e) {} applyDisplay(); }
+  });
+  /* ---------- Server backups (admin) ---------- */
+  function bkSrvList() {
+    if (!fbSess || role !== "admin") { $("bk-srv").innerHTML = '<p class="sub">Server backups need a server connection.</p>'; return; }
+    $("bk-srv").innerHTML = '<p class="sub">Loading...</p>';
+    fdb("GET", "backups").then(function (all) {
+      var ks = Object.keys(all || {}).sort().reverse();
+      $("bk-srv").innerHTML = ks.length ? ks.map(function (k) { return '<button type="button" class="link" data-act="bk-srv-load" data-day="' + esc(k) + '">' + esc(k) + "</button>"; }).join(" · ") + '<p class="sub">Tap a date to load it into the restore box, then press Restore data.</p>' : '<p class="sub">No server backup yet. One is saved automatically every day the admin opens the app.</p>';
+    }).catch(function () { $("bk-srv").innerHTML = '<p class="sub">Could not load backups. Check the Firebase rules (see README).</p>'; });
+  }
+  function dailyBackup() {
+    var d = today();
+    try { if (localStorage.getItem("ncs-bk-day") === d) return; } catch (e) {}
+    fdb("PUT", "backups/" + d, { json: JSON.stringify(stObj()), ts: Date.now() }).then(function () {
+      try { localStorage.setItem("ncs-bk-day", d); } catch (e) {}
+      return fdb("GET", "backups");
+    }).then(function (all) {
+      var ks = Object.keys(all || {}).sort(); ks.slice(0, Math.max(0, ks.length - 7)).forEach(function (k) { fdb("DELETE", "backups/" + k).catch(function () {}); });
+    }).catch(function () {});
+  }
+
+  function notifyDesk(msg) {
+    try { if (localStorage.getItem("ncs-notify") === "1" && "Notification" in window && Notification.permission === "granted") new Notification("New Chaudhry Cargo Service", { body: msg }); } catch (e) {}
+  }
+  document.addEventListener("change", function (ev) {
+    if (ev.target.id !== "dsp-notify") return;
+    var on = ev.target.checked;
+    if (!on) { try { localStorage.setItem("ncs-notify", "0"); } catch (e) {} return; }
+    if (!("Notification" in window)) { toast("This device does not support notifications."); ev.target.checked = false; return; }
+    Notification.requestPermission().then(function (r) {
+      var ok = r === "granted"; ev.target.checked = ok;
+      try { localStorage.setItem("ncs-notify", ok ? "1" : "0"); } catch (e) {}
+      if (!ok) toast("Notification permission was not given.");
+    });
+  });
+  function saveBlob(name, blob) {
+    if (window.AndroidBridge && typeof AndroidBridge.saveFile === "function") {
+      var fr = new FileReader();
+      fr.onload = function () { var d = String(fr.result), i = d.indexOf(","); AndroidBridge.saveFile(name, blob.type || "application/octet-stream", d.slice(i + 1)); };
+      fr.readAsDataURL(blob); return;
+    }
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+  }
+  function backupJson() { return JSON.stringify(Object.assign({ app: "new-chaudhry-cargo", v: 3 }, stObj())); }
   function bkInfo() {
     var at = "";
     try { at = localStorage.getItem(KEY + "-backup-at") || ""; } catch (e) {}
@@ -1792,6 +2118,9 @@ th { background: color-mix(in srgb, var(--accent) 8%, var(--bg)); }
     var act = b.dataset.act;
     if (!act) return;
     if (act === "sh-text" || act === "sh-pdf") { doShare(act === "sh-pdf", b.dataset.what, b.dataset.id); return; }
+    if (act.indexOf("xl-") === 0) { exportXlsx(act.slice(3)); return; }
+    if (act === "bk-srv-list") { bkSrvList(); return; }
+    if (act === "bk-srv-load") { fdb("GET", "backups/" + b.dataset.day).then(function (d) { if (d && d.json) { $("bk-in").value = d.json; bkMsg("Backup of " + b.dataset.day + " loaded below. Press Restore data to use it."); } }).catch(function () { bkMsg("Could not load that backup."); }); return; }
     if (act === "imp-go") { impGo(); return; }
     if (act === "imp-tpl") {
       var tp = { trips: "Date,Party,Goods,From,To,Vehicle,Driver,Freight,Diversion,Extra,Cash Given,Status,Toll Tax,Net Diesel,Payroll\n2026-01-15,Ahmed Traders,40 bags of flour,Lahore,Karachi,LEA-1234,Usman,120000,0,0,30000,done,4500,45000,6000\n", party: "Date,Party,Type,Amount,Note\n2026-01-01,Ahmed Traders,Bill,50000,Old balance\n2026-01-20,Ahmed Traders,Payment,20000,Cash received\n", exp: "Date,Head,Type,Amount,Note\n2026-01-01,Net Diesel,Credit,80000,Old balance\n2026-01-10,Net Diesel,Payment,30000,Paid\n", bank: "Date,Account,Type,Amount,Note\n2026-01-05,HBL Bank,In,200000,Deposit\n2026-01-06,HBL Bank,Out,50000,Withdrawal\n" }[impKind];
@@ -1851,9 +2180,9 @@ th { background: color-mix(in srgb, var(--accent) 8%, var(--bg)); }
       if (!o2 || !Array.isArray(o2.trips)) { bkMsg("This backup text is not valid. Copy the full text again and paste it."); }
       else if (!ui.rc) { ui.rc = true; b.textContent = "Sure you want to restore? Current data will be replaced"; }
       else {
-        trips = o2.trips; pays = Array.isArray(o2.pays) ? o2.pays : []; gexp = Array.isArray(o2.gexp) ? o2.gexp : []; accts = Array.isArray(o2.accts) ? o2.accts : []; aent = Array.isArray(o2.aent) ? o2.aent : [];
+        trips = o2.trips; pays = Array.isArray(o2.pays) ? o2.pays : []; gexp = Array.isArray(o2.gexp) ? o2.gexp : []; accts = Array.isArray(o2.accts) ? o2.accts : []; aent = Array.isArray(o2.aent) ? o2.aent : []; docs = Array.isArray(o2.docs) ? o2.docs : []; actlog = Array.isArray(o2.log) ? o2.log : [];
         trips.forEach(function (t) { if (!t.date) t.date = today(); if (!t.exp) t.exp = []; });
-        ui.rc = false; b.textContent = "Restore data"; $("bk-in").value = ""; save(); bkMsg("Data restored.");
+        ui.rc = false; b.textContent = "Restore data"; $("bk-in").value = ""; snapInit(); actlog.unshift({ ts: Date.now(), by: me ? me.user : "admin", col: "all", op: "Restored", label: "Data restored from a backup" }); save(); bkMsg("Data restored.");
       }
     } else if (act === "cp-close") {
       $("cp-sheet").hidden = true;
@@ -1921,11 +2250,11 @@ th { background: color-mix(in srgb, var(--accent) 8%, var(--bg)); }
       return;
     }
     if (f.id === "trip-form") {
-      trips.push({ id: Date.now(), party: $("t-party").value.trim(), goods: $("t-goods").value.trim(), from: $("t-from").value.trim(), to: $("t-to").value.trim(), veh: $("t-veh").value.trim(), drv: $("t-drv").value.trim(), freight: Number($("t-fr").value) || 0, div: Number($("t-div").value) || 0, divNote: $("t-dnote").value.trim(), extra: Number($("t-extra").value) || 0, extraNote: $("t-xnote").value.trim(), cash: Number($("t-cash").value) || 0, carry: carryFor($("t-drv").value, $("t-veh").value, 0), cashNote: $("t-cnote").value.trim(), cashMode: $("t-cmode").value, cashSlips: (pend["n:cash"] || []).slice(), stage: "wait", date: $("t-date").value || today(), exp: [] });
+      trips.push({ id: Date.now(), party: $("t-party").value.trim(), goods: $("t-goods").value.trim(), from: $("t-from").value.trim(), to: $("t-to").value.trim(), veh: $("t-veh").value.trim(), drv: $("t-drv").value.trim(), freight: Number($("t-fr").value) || 0, km: Number($("t-km").value) || 0, litres: Number($("t-ltr").value) || 0, cashAcct: Number($("t-cacct").value) || 0, div: Number($("t-div").value) || 0, divNote: $("t-dnote").value.trim(), extra: Number($("t-extra").value) || 0, extraNote: $("t-xnote").value.trim(), cash: Number($("t-cash").value) || 0, carry: carryFor($("t-drv").value, $("t-veh").value, 0), cashNote: $("t-cnote").value.trim(), cashMode: $("t-cmode").value, cashSlips: (pend["n:cash"] || []).slice(), stage: "wait", date: $("t-date").value || today(), exp: [] });
       clearPend("n:"); f.reset(); refreshSlipLabels(); save(); render(); $("t-party").focus();
     } else if (f.id === "pay-form") {
       var name = $("pay-party").value.trim() || NOPARTY;
-      pays.push({ id: Date.now(), kind: $("p-kind").value === "bill" ? "bill" : undefined, party: name, amt: Number($("p-amt").value) || 0, note: $("p-note").value.trim(), date: $("p-date").value || today(), slips: (pend["np"] || []).slice() });
+      pays.push({ id: Date.now(), kind: $("p-kind").value === "bill" ? "bill" : undefined, acct: $("p-kind").value === "bill" ? 0 : (Number($("p-acct").value) || 0), party: name, amt: Number($("p-amt").value) || 0, note: $("p-note").value.trim(), date: $("p-date").value || today(), slips: (pend["np"] || []).slice() });
       delete pend["np"]; ui.party = name; f.reset(); refreshSlipLabels(); save(); render();
     } else if (f.id === "head-form") {
       var hd = $("h-head").value;
@@ -1937,7 +2266,7 @@ th { background: color-mix(in srgb, var(--accent) 8%, var(--bg)); }
         var fe = f.elements, oldIds = tripSlipIds(t);
         t.date = fe.date.value || t.date; t.party = fe.party.value.trim(); t.goods = fe.goods.value.trim();
         t.from = fe.from.value.trim(); t.to = fe.to.value.trim(); t.veh = fe.veh.value.trim(); t.drv = fe.drv.value.trim();
-        t.freight = Number(fe.freight.value) || 0; t.div = Number(fe.div.value) || 0; t.divNote = fe.dnote.value.trim(); t.extra = Number(fe.extra.value) || 0; t.extraNote = fe.xnote.value.trim(); t.cash = Number(fe.cash.value) || 0; t.carry = Number(fe.carry.value) || 0; t.cashNote = fe.cnote.value.trim(); t.stage = fe.stage.value; t.exp = readExp(f, "e" + t.id);
+        t.freight = Number(fe.freight.value) || 0; t.km = Number(fe.km.value) || 0; t.litres = Number(fe.ltr.value) || 0; t.cashAcct = Number(fe.cacct.value) || 0; t.div = Number(fe.div.value) || 0; t.divNote = fe.dnote.value.trim(); t.extra = Number(fe.extra.value) || 0; t.extraNote = fe.xnote.value.trim(); t.cash = Number(fe.cash.value) || 0; t.carry = Number(fe.carry.value) || 0; t.cashNote = fe.cnote.value.trim(); t.stage = fe.stage.value; t.exp = readExp(f, "e" + t.id);
         t.cashMode = fe.cmode.value; t.cashSlips = (pend["e" + t.id + ":cash"] || []).slice();
         var newIds = tripSlipIds(t);
         oldIds.forEach(function (i) { if (newIds.indexOf(i) < 0) slipDel(i); });
@@ -1966,7 +2295,7 @@ th { background: color-mix(in srgb, var(--accent) 8%, var(--bg)); }
       var pp = pays.filter(function (x) { return String(x.id) === f.dataset.id; })[0];
       if (pp) {
         pp.party = f.elements.party.value.trim(); pp.amt = Number(f.elements.amt.value) || 0;
-        pp.date = f.elements.date.value || pp.date; pp.note = f.elements.note.value.trim(); pp.kind = f.elements.kind.value === "bill" ? "bill" : undefined;
+        pp.date = f.elements.date.value || pp.date; pp.note = f.elements.note.value.trim(); pp.kind = f.elements.kind.value === "bill" ? "bill" : undefined; pp.acct = pp.kind === "bill" ? 0 : (Number(f.elements.acct.value) || 0);
         ui.party = pname(pp); ui.editRow = null; save(); render();
       }
     }
@@ -2267,7 +2596,7 @@ th { background: color-mix(in srgb, var(--accent) 8%, var(--bg)); }
 
   /* ---------- Server (Firebase) ---------- */
   var FB_BAKED = "AIzaSyDfTlhpGlpYBcpCquKtTlB9PiOR4on4cOs|https://nccs-c55c3-default-rtdb.asia-southeast1.firebasedatabase.app";
-  var fbSess = null, fbRows = [], fbTimer = null, fbVer = 0, fbPushT = null;
+  var fbPerm = { add: true, seeAll: true }, fbSess = null, fbRows = [], fbTimer = null, fbVer = 0, fbPushT = null;
   function fbCfg() {
     var r = FB_BAKED; try { r = localStorage.getItem("ncs-fbcfg") || r; } catch (e) {}
     if (!r) return null;
@@ -2385,7 +2714,8 @@ th { background: color-mix(in srgb, var(--accent) 8%, var(--bg)); }
   /* Data sync */
   function fbDirty() { try { return localStorage.getItem("ncs-dirty") === "1"; } catch (e) { return false; } }
   function applyData(o, ts) {
-    trips = o.trips || []; pays = o.pays || []; gexp = o.gexp || []; accts = o.accts || []; aent = o.aent || [];
+    trips = o.trips || []; pays = o.pays || []; gexp = o.gexp || []; accts = o.accts || []; aent = o.aent || []; docs = o.docs || []; actlog = o.log || [];
+    snapInit();
     trips.forEach(function (t) { if (!t.date) t.date = today(); if (!t.exp) t.exp = []; });
     saveLocal();
     try { localStorage.setItem("ncs-ts", String(ts || 0)); } catch (e) {}
@@ -2399,17 +2729,17 @@ th { background: color-mix(in srgb, var(--accent) 8%, var(--bg)); }
   function pushNow() {
     if (!(fbSess && role === "admin")) return;
     var v = fbVer, ts = Date.now();
-    fdb("PUT", "data", { json: JSON.stringify({ trips: trips, pays: pays, gexp: gexp, accts: accts, aent: aent }), ts: ts }).then(function () {
+    fdb("PUT", "data", { json: JSON.stringify(stObj()), ts: ts }).then(function () {
       try { localStorage.setItem("ncs-ts", String(ts)); if (v === fbVer) localStorage.removeItem("ncs-dirty"); } catch (e) {}
       if (v !== fbVer) pushNow(); else setSync("ok");
-      pubTrips();
+      pubTrips(); dailyBackup();
     }).catch(function (e) { setSync("err"); if (e.status === 401 || e.status === 403) fbToken().catch(function () {}); });
   }
   function busyInput() { var a = document.activeElement; return !!(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) || !!ui.editTrip || !!ui.editRow; }
   function pullData() {
     return fdb("GET", "data").then(function (d) {
       if (d && d.json) {
-        try { localStorage.setItem("ncs-prelocal", JSON.stringify({ trips: trips, pays: pays, gexp: gexp, accts: accts, aent: aent })); } catch (e) {}
+        try { localStorage.setItem("ncs-prelocal", JSON.stringify(stObj())); } catch (e) {}
         applyData(JSON.parse(d.json), d.ts); render(); setSync("ok");
       }
     });
@@ -2445,7 +2775,7 @@ th { background: color-mix(in srgb, var(--accent) 8%, var(--bg)); }
         }
         fdb("PATCH", "staffExp/" + k, { merged: true }).catch(function () {});
       });
-      if (ch) { save(); render(); toast("Staff added a new expense"); }
+      if (ch) { logBy = "Staff"; save(); logBy = null; render(); toast("Staff added a new expense"); notifyDesk("Staff added a new expense"); }
     }).catch(function () {}).then(function () {
       if (fbDirty()) return;
       return fdb("GET", "data/ts").then(function (ts) {
@@ -2466,8 +2796,8 @@ th { background: color-mix(in srgb, var(--accent) 8%, var(--bg)); }
     var ob = outbox(), chain = Promise.resolve();
     ob.forEach(function (it) { chain = chain.then(function () { return fdb("POST", "staffExp", it).then(function () { setOutbox(outbox().filter(function (x) { return x.ts !== it.ts; })); }); }); });
     chain.catch(function () {}).then(function () { return fdb("GET", "staffExp"); }).then(function (all) {
-      fbRows = Object.keys(all || {}).map(function (k) { var x = all[k]; return { date: x.date, id: Number(x.ts) || 0, head: tl(x.head), amt: Number(x.amt) || 0, udhar: x.kind === "udhar", text: (x.trip ? x.trip + " · " : "") + (x.note || "") + (x.by ? " · " + x.by : "") }; });
-      return fdb("GET", "tripsPub").then(function (tp) {
+      fbRows = Object.keys(all || {}).map(function (k) { var x = all[k]; return { by: x.by || "", date: x.date, id: Number(x.ts) || 0, head: tl(x.head), amt: Number(x.amt) || 0, udhar: x.kind === "udhar", text: (x.trip ? x.trip + " · " : "") + (x.note || "") + (x.by ? " · " + x.by : "") }; });
+      return fdb("GET", "staffPerm/" + fbSess.uid).catch(function () { return null; }).then(function (pm) { fbPerm = { add: !(pm && pm.add === false), seeAll: !(pm && pm.seeAll === false) }; return fdb("GET", "tripsPub"); }).then(function (tp) {
         fbTrips = Object.keys(tp || {}).map(function (k) { return { id: k, label: tp[k] }; }).sort(function (a, b) { return a.label < b.label ? 1 : -1; });
         setSync("ok"); if (ui.tab === "staff" && !busyInput()) renderStaff(); else if (ui.tab === "staff") renderStaffListOnly();
       });
@@ -2478,7 +2808,7 @@ th { background: color-mix(in srgb, var(--accent) 8%, var(--bg)); }
   }
   function staffSend(item) {
     return fdb("POST", "staffExp", item).then(function () {
-      fbRows.push({ date: item.date, id: item.ts, head: tl(item.head), amt: item.amt, udhar: item.kind === "udhar", text: (item.trip ? item.trip + " · " : "") + (item.note || "") + (item.by ? " · " + item.by : "") });
+      fbRows.push({ by: item.by || "", date: item.date, id: item.ts, head: tl(item.head), amt: item.amt, udhar: item.kind === "udhar", text: (item.trip ? item.trip + " · " : "") + (item.note || "") + (item.by ? " · " + item.by : "") });
       toast("Expense saved on the server"); setSync("ok");
     }).catch(function () {
       var a = outbox(); a.push(item); setOutbox(a); toast("No internet. The expense is saved and will be sent when the connection returns."); setSync("err");
@@ -2492,11 +2822,16 @@ th { background: color-mix(in srgb, var(--accent) 8%, var(--bg)); }
       '<form id="fb-staff-add" autocomplete="off"><label class="full" for="fs-user">New staff username (English letters/numbers)<input id="fs-user" required autocapitalize="none" autocomplete="off" style="direction:ltr" placeholder="e.g. driver1"></label>' +
       '<label class="full" for="fs-pw">Password (at least 6 characters)<input id="fs-pw" type="text" required autocomplete="off"></label><button class="primary full" type="submit">Create staff account</button></form><p class="sub" id="st-msg" role="status"></p>' +
       '<button type="button" class="alink" data-au="fb-cfg-off">Disconnect from server and run a separate app on this phone</button>';
-    fdb("GET", "staff").then(function (s) {
-      var k = Object.keys(s || {});
-      $("fb-stafflist").innerHTML = k.length ? k.map(function (u) { return '<div class="sline"><span><b>' + esc(s[u]) + '</b> (Staff)</span><button type="button" class="link dl" data-au="fb-sdel" data-uid="' + esc(u) + '">Delete</button></div><form class="rstf" data-uid="' + esc(u) + '" data-name="' + esc(s[u]) + '"><input type="text" required minlength="6" placeholder="New password" aria-label="New password"><button type="submit">Reset password</button></form>'; }).join("") : '<p class="sub">No staff accounts yet.</p>';
+    fdb("GET", "staff").then(function (s) { return fdb("GET", "staffPerm").catch(function () { return null; }).then(function (pm) { return { s: s, pm: pm || {} }; }); }).then(function (r0) {
+      var s = r0.s, pm = r0.pm, k = Object.keys(s || {});
+      $("fb-stafflist").innerHTML = k.length ? k.map(function (u) { var pp = pm[u] || {}; return '<div class="sline"><span><b>' + esc(s[u]) + '</b> (Staff)</span><button type="button" class="link dl" data-au="fb-sdel" data-uid="' + esc(u) + '">Delete</button></div><div class="perm" data-uid="' + esc(u) + '"><label class="chk"><input type="checkbox" data-perm="add"' + (pp.add === false ? "" : " checked") + '> Can add expenses</label> <label class="chk"><input type="checkbox" data-perm="seeAll"' + (pp.seeAll === false ? "" : " checked") + '> Can see other staff expenses</label></div><form class="rstf" data-uid="' + esc(u) + '" data-name="' + esc(s[u]) + '"><input type="text" required minlength="6" placeholder="New password" aria-label="New password"><button type="submit">Reset password</button></form>'; }).join("") : '<p class="sub">No staff accounts yet.</p>';
     }).catch(function (e) { var l = $("fb-stafflist"); if (l) l.innerHTML = '<p class="errtxt">' + esc(fbErr(e)) + "</p>"; });
   }
+  document.addEventListener("change", function (ev) {
+    var c = ev.target; if (!c.dataset || !c.dataset.perm || role !== "admin") return;
+    var box = c.closest(".perm"), uid = box.dataset.uid, v = { add: box.querySelector('[data-perm="add"]').checked, seeAll: box.querySelector('[data-perm="seeAll"]').checked };
+    fdb("PUT", "staffPerm/" + uid, v).then(function () { toast("Permissions saved."); }).catch(function (e) { toast(fbErr(e)); c.checked = !c.checked; });
+  });
   function renderLocalConnect() {
     var box = $("staff-box"); if (!box || fbOn()) return;
     box.insertAdjacentHTML("beforeend", '<h2>Connect to server (data on every phone)</h2><p class="sub">Create a Firebase project and paste its config here. After that every phone stays in sync with the admin, and staff expenses reach you automatically. Existing data will be uploaded to the server.</p>' +
@@ -2591,7 +2926,8 @@ th { background: color-mix(in srgb, var(--accent) 8%, var(--bg)); }
 
   ["t-date", "p-date", "h-date", "s-date", "ae-date"].forEach(function (id) { $(id).defaultValue = today(); $(id).value = today(); });
   ["t-drv", "t-veh"].forEach(function (id) { $(id).addEventListener("input", updCarry); });
-  impInfo();
+  $("p-kind").addEventListener("change", function () { $("p-acct-wrap").hidden = $("p-kind").value === "bill"; });
+  snapInit(); impInfo(); applyDisplay();
   setReportInput();
   bkInfo();
   render();
