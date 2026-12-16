@@ -571,7 +571,7 @@ body.authmode .authcard .alink { text-align: center; }
       <p class="sub full" id="pw-msg" role="status"></p>
       <p class="sub full">This login keeps this phone signed in. Data is not encrypted, so also keep a lock on your phone.</p>
     </form>
-    <p class="sub" id="app-ver">App version 3.5</p>
+    <p class="sub" id="app-ver">App version 3.6</p>
   </section>
 
   <section class="panel" id="p-staff" hidden>
@@ -1524,6 +1524,20 @@ body.authmode .authcard .alink { text-align: center; }
     saveBlob(name, new Blob([content], { type: mime + ";charset=utf-8" }));
   }
   function isIOS() { return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1); }
+  function printInPage(html, title) {
+    var d = new DOMParser().parseFromString(html, "text/html");
+    var css = Array.prototype.map.call(d.querySelectorAll("style"), function (x) { return x.textContent; }).join("\n");
+    css = css.replace(/@page\s*\{[^}]*\}/g, "").replace(/(^|[}\s,])body(?=\s*[{,])/g, "$1:host");
+    var root = document.getElementById("printroot");
+    if (!root) { root = document.createElement("div"); root.id = "printroot"; document.body.appendChild(root); root.attachShadow({ mode: "open" }); }
+    root.shadowRoot.innerHTML = "<style>:host{display:block;background:#fff}" + css + "</style><div>" + d.body.innerHTML + "</div>";
+    var ps = document.getElementById("printpage"); if (!ps) { ps = document.createElement("style"); ps.id = "printpage"; document.head.appendChild(ps); }
+    ps.textContent = "@page{size:A4;margin:12mm}#printroot{display:none}@media print{html.printing body>*:not(#printroot){display:none!important}html.printing body{padding:0!important;background:#fff!important}html.printing #printroot{display:block!important}}";
+    var old = document.title, done = function () { document.documentElement.classList.remove("printing"); document.title = old; window.removeEventListener("afterprint", done); };
+    window.addEventListener("afterprint", done);
+    document.documentElement.classList.add("printing"); document.title = title;
+    setTimeout(function () { window.print(); setTimeout(function () { if (document.documentElement.classList.contains("printing") && !/iPad|iPhone|iPod/.test(navigator.userAgent)) done(); }, 1500); }, 150);
+  }
   function printView(title, html) {
     var old = document.getElementById("printov"); if (old) old.remove();
     var ov = document.createElement("div"); ov.id = "printov";
@@ -1544,7 +1558,7 @@ body.authmode .authcard .alink { text-align: center; }
       var k = b.getAttribute("data-pv");
       if (k === "close") { ov.remove(); return; }
       if (k === "print") {
-        try { fr.contentWindow.focus(); fr.contentWindow.print(); } catch (x) { toast("Use Share, then choose Print."); }
+        try { printInPage(html, title); } catch (x) { toast("Use Share, then choose Print."); }
       } else if (k === "share") {
         try {
           var f = mkFile();
