@@ -213,6 +213,71 @@ h2 { font-size: 1.08rem; display: flex; align-items: center; gap: 8px; }
 .empty { border-radius: 16px; background: var(--surface); }
 th { background: color-mix(in srgb, var(--accent) 8%, var(--bg)); }
 @media (max-width: 420px) { .tabs button { font-size: 0.6rem; } .tabs button i { font-size: 1.05rem; } }
+
+/* ===== v3.4 glass design: login + full-window dashboard ===== */
+:root { --glass: rgba(255,255,255,.56); --glass-b: rgba(255,255,255,.7); --glass-in: rgba(255,255,255,.65); --glass-sh: 0 8px 30px rgba(40,70,60,.12); --bgfx: radial-gradient(900px 620px at 8% -5%, rgba(242,182,50,.38), transparent 62%), radial-gradient(820px 700px at 100% 15%, rgba(31,92,74,.34), transparent 62%), radial-gradient(900px 700px at 45% 115%, rgba(184,110,0,.26), transparent 62%); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --glass: rgba(30,40,35,.52); --glass-b: rgba(255,255,255,.12); --glass-in: rgba(0,0,0,.28); --glass-sh: 0 8px 30px rgba(0,0,0,.35); --bgfx: radial-gradient(900px 620px at 8% -5%, rgba(242,182,50,.16), transparent 62%), radial-gradient(820px 700px at 100% 15%, rgba(95,181,150,.2), transparent 62%), radial-gradient(900px 700px at 45% 115%, rgba(184,110,0,.16), transparent 62%); } }
+:root[data-theme="dark"] { --glass: rgba(30,40,35,.52); --glass-b: rgba(255,255,255,.12); --glass-in: rgba(0,0,0,.28); --glass-sh: 0 8px 30px rgba(0,0,0,.35); --bgfx: radial-gradient(900px 620px at 8% -5%, rgba(242,182,50,.16), transparent 62%), radial-gradient(820px 700px at 100% 15%, rgba(95,181,150,.2), transparent 62%), radial-gradient(900px 700px at 45% 115%, rgba(184,110,0,.16), transparent 62%); }
+body { background: var(--bgfx), var(--bg); background-attachment: fixed; }
+form, .card, .ctrl, .backup, .tot, .scroll, .empty, .ucard, .tabs, .exlist { background: var(--glass); border-color: var(--glass-b); -webkit-backdrop-filter: blur(16px) saturate(1.35); backdrop-filter: blur(16px) saturate(1.35); box-shadow: var(--glass-sh); }
+.tot.big { background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 75%, #000)); }
+input, select, textarea { background: var(--glass-in); border-color: var(--glass-b); }
+th { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.hero { box-shadow: var(--glass-sh); }
+.sheet { -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+@media (min-width: 700px) { .wrap { max-width: 920px; } }
+@media (min-width: 1000px) {
+  body { padding: 20px 28px 40px 132px; }
+  .wrap { max-width: none; }
+  .tabs { position: fixed; left: 20px; top: 20px; bottom: 20px; width: 86px; display: flex; flex-direction: column; gap: 6px; padding: 10px 6px; border-radius: 28px; overflow-y: auto; z-index: 30; }
+  .tabs button { flex: none; min-height: 62px; font-size: .68rem; width: 100%; }
+  .tabs button i { font-size: 1.35rem; }
+  .hero { padding: 8px 22px 0; }
+  .hero .logo { width: 60px; height: 60px; }
+  .hero h1 { font-size: 1.35rem; line-height: 1.5; }
+  .road { margin: 8px -22px 0; height: 16px; }
+  .totals { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+  .list { display: grid; grid-template-columns: repeat(auto-fill, minmax(430px, 1fr)); gap: 14px; align-items: start; }
+  .hgrid { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+  .panel > form, .panel > .ctrl { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .panel { gap: 18px; }
+  .panel > form { grid-auto-flow: dense; }
+  .panel > form > label.full { grid-column: span 2; }
+  .panel > form > label.full:has(textarea), .panel > form > label.full:has(input[type=search]) { grid-column: 1 / -1; }
+  #hm-chart svg { max-height: 280px; width: 100%; }
+  body.authmode { padding-left: 28px; }
+  .sheet-in { max-width: 640px; }
+  .slipgrid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (min-width: 1500px) { .list { grid-template-columns: repeat(auto-fill, minmax(480px, 1fr)); } body { padding-left: 140px; padding-right: 40px; } }
+
+/* login: soft glass disc */
+body.authmode { background: radial-gradient(700px 500px at 20% 10%, rgba(255,255,255,.9), transparent 60%), #d9dde3; min-height: 100vh; }
+:root[data-theme="dark"] body.authmode { background: radial-gradient(700px 500px at 20% 10%, rgba(255,255,255,.07), transparent 60%), #171b21; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) body.authmode { background: radial-gradient(700px 500px at 20% 10%, rgba(255,255,255,.07), transparent 60%), #171b21; } }
+body.authmode .hero { display: none; }
+body.authmode .wrap { max-width: none; min-height: calc(100vh - 76px); justify-content: center; align-items: center; }
+body.authmode #auth { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+body.authmode #auth::before { content: "New Chaudhry Cargo Service"; font-family: Georgia, "Times New Roman", serif; font-style: italic; font-weight: 500; font-size: clamp(1.7rem, 5vw, 2.6rem); text-align: center; color: var(--fg); padding-bottom: 16px; background: linear-gradient(90deg, transparent, var(--muted), transparent) no-repeat center bottom / 120px 1px; margin-bottom: 18px; }
+body.authmode .authcard { position: relative; isolation: isolate; max-width: 420px; padding: 46px 44px 38px; align-items: stretch; animation: authflip .55s cubic-bezier(.2,.7,.2,1); }
+body.authmode .authcard::before { content: ""; position: absolute; z-index: -1; left: 50%; top: 50%; width: min(560px, 150%); aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(circle at 32% 26%, rgba(255,255,255,.9), rgba(255,255,255,.35) 58%, rgba(150,160,178,.3)); box-shadow: inset 0 0 50px rgba(255,255,255,.7), -34px 38px 70px rgba(110,120,140,.3), 0 0 0 1px rgba(255,255,255,.75); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+:root[data-theme="dark"] body.authmode .authcard::before { background: radial-gradient(circle at 32% 26%, rgba(255,255,255,.14), rgba(255,255,255,.05) 58%, rgba(0,0,0,.3)); box-shadow: inset 0 0 50px rgba(255,255,255,.06), -34px 38px 70px rgba(0,0,0,.5), 0 0 0 1px rgba(255,255,255,.12); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) body.authmode .authcard::before { background: radial-gradient(circle at 32% 26%, rgba(255,255,255,.14), rgba(255,255,255,.05) 58%, rgba(0,0,0,.3)); box-shadow: inset 0 0 50px rgba(255,255,255,.06), -34px 38px 70px rgba(0,0,0,.5), 0 0 0 1px rgba(255,255,255,.12); } }
+body.authmode .authcard form { background: none; border: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; padding: 0; gap: 12px; }
+body.authmode .authcard h2 { justify-content: center; font-size: 1.5rem; font-weight: 800; }
+body.authmode .authcard .sub { text-align: center; font-size: .8rem; }
+body.authmode .authcard input, body.authmode .authcard textarea { background: rgba(255,255,255,.55); border: 1px solid rgba(90,100,115,.35); border-radius: 8px; }
+:root[data-theme="dark"] body.authmode .authcard input, :root[data-theme="dark"] body.authmode .authcard textarea { background: rgba(0,0,0,.3); border-color: rgba(255,255,255,.18); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) body.authmode .authcard input, :root:not([data-theme="light"]) body.authmode .authcard textarea { background: rgba(0,0,0,.3); border-color: rgba(255,255,255,.18); } }
+body.authmode .authcard button.primary { background: #1b1f26; border-color: #1b1f26; color: #fff; text-transform: uppercase; letter-spacing: .08em; font-size: .85rem; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,.25); min-height: 46px; transition: background .25s, box-shadow .25s, transform .08s; }
+body.authmode .authcard button.primary:hover { box-shadow: 0 6px 16px rgba(0,0,0,.32); }
+body.authmode .authcard button.primary:active { background: linear-gradient(90deg, #2d7ff9, #22c1f1); border-color: #2d7ff9; box-shadow: 0 0 0 4px rgba(45,127,249,.22), 0 6px 20px rgba(34,193,241,.55); }
+:root[data-theme="dark"] body.authmode .authcard button.primary { background: #eef1f5; color: #11151b; border-color: #eef1f5; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) body.authmode .authcard button.primary { background: #eef1f5; color: #11151b; border-color: #eef1f5; } }
+body.authmode .authcard .alink { text-align: center; }
+@keyframes authflip { from { opacity: 0; transform: perspective(900px) rotateY(75deg) scale(.92); } to { opacity: 1; transform: perspective(900px) rotateY(0) scale(1); } }
+@media (max-width: 480px) { body.authmode .authcard { padding: 40px 28px 30px; } }
+@media (prefers-reduced-motion: reduce) { body.authmode .authcard { animation: none; } }
 </style>
 
 <div class="wrap" dir="ltr" lang="en">
@@ -506,7 +571,7 @@ th { background: color-mix(in srgb, var(--accent) 8%, var(--bg)); }
       <p class="sub full" id="pw-msg" role="status"></p>
       <p class="sub full">This login keeps this phone signed in. Data is not encrypted, so also keep a lock on your phone.</p>
     </form>
-    <p class="sub" id="app-ver">App version 3.3</p>
+    <p class="sub" id="app-ver">App version 3.5</p>
   </section>
 
   <section class="panel" id="p-staff" hidden>
@@ -1458,7 +1523,43 @@ th { background: color-mix(in srgb, var(--accent) 8%, var(--bg)); }
   function downloadFile(name, mime, content) {
     saveBlob(name, new Blob([content], { type: mime + ";charset=utf-8" }));
   }
+  function isIOS() { return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1); }
+  function printView(title, html) {
+    var old = document.getElementById("printov"); if (old) old.remove();
+    var ov = document.createElement("div"); ov.id = "printov";
+    ov.style.cssText = "position:fixed;inset:0;z-index:200;background:#e9ece9;display:flex;flex-direction:column";
+    var bs = "flex:1;min-height:44px;border:0;border-radius:10px;font:600 .9rem system-ui,sans-serif;background:#fff;color:#17463a";
+    ov.innerHTML = '<div style="display:flex;gap:8px;padding:10px 12px;padding-top:max(10px,env(safe-area-inset-top));background:#17463a">' +
+      '<button type="button" data-pv="print" style="' + bs + ';background:#f2b632;color:#17321f">Print / PDF</button>' +
+      '<button type="button" data-pv="share" style="' + bs + '">Share</button>' +
+      '<button type="button" data-pv="tab" style="' + bs + '">Open</button>' +
+      '<button type="button" data-pv="close" style="' + bs + '">Close</button></div>' +
+      '<iframe title="Report" style="flex:1;width:100%;border:0;background:#fff"></iframe>';
+    document.body.appendChild(ov);
+    var fr = ov.querySelector("iframe");
+    fr.srcdoc = html.replace("<head>", '<head><meta name="viewport" content="width=820">');
+    var mkFile = function () { return new File([html], title + ".html", { type: "text/html" }); };
+    ov.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-pv]"); if (!b) return; e.stopPropagation();
+      var k = b.getAttribute("data-pv");
+      if (k === "close") { ov.remove(); return; }
+      if (k === "print") {
+        try { fr.contentWindow.focus(); fr.contentWindow.print(); } catch (x) { toast("Use Share, then choose Print."); }
+      } else if (k === "share") {
+        try {
+          var f = mkFile();
+          if (navigator.canShare && navigator.canShare({ files: [f] })) navigator.share({ files: [f], title: title }).catch(function () {});
+          else if (navigator.share) navigator.share({ title: title, text: title }).catch(function () {});
+          else toast("Sharing is not available. Use Open.");
+        } catch (x) { toast("Sharing is not available. Use Open."); }
+      } else if (k === "tab") {
+        var u = URL.createObjectURL(new Blob([html], { type: "text/html" }));
+        var w = window.open(u, "_blank"); if (!w) location.href = u;
+      }
+    });
+  }
   function printWeb(title, html) {
+    if (isIOS()) { printView(title, html); return; }
     var fr = document.createElement("iframe");
     fr.setAttribute("aria-hidden", "true");
     fr.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden";
@@ -2931,6 +3032,7 @@ th { background: color-mix(in srgb, var(--accent) 8%, var(--bg)); }
   setReportInput();
   bkInfo();
   render();
+  try { var __au = $("auth"), __sync = function () { document.body.classList.toggle("authmode", !__au.hidden); }; new MutationObserver(__sync).observe(__au, { attributes: true, attributeFilter: ["hidden"] }); __sync(); } catch (e) {}
   bootAuth();
 })();
 </script>
