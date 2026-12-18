@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{color-scheme:light}html,body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
-<title>New Chaudhry Cargo Service</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="NCS Cargo"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0f4c5c"><title>New Chaudhry Cargo Service</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;600;700&family=Noto+Nastaliq+Urdu:wght@600&display=swap">
@@ -278,6 +278,67 @@ body.authmode .authcard .alink { text-align: center; }
 @keyframes authflip { from { opacity: 0; transform: perspective(900px) rotateY(75deg) scale(.92); } to { opacity: 1; transform: perspective(900px) rotateY(0) scale(1); } }
 @media (max-width: 480px) { body.authmode .authcard { padding: 40px 28px 30px; } }
 @media (prefers-reduced-motion: reduce) { body.authmode .authcard { animation: none; } }
+
+/* ===== v4 liquid glass ===== */
+:root { --lg-a: rgba(255,255,255,.66); --lg-b: rgba(255,255,255,.26); --lg-edge: rgba(255,255,255,.7); --lg-hi: rgba(255,255,255,.95); --lg-lo: rgba(255,255,255,.2); --lg-sh: rgba(24,52,44,.16); --lg-in: rgba(255,255,255,.5); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --lg-a: rgba(255,255,255,.13); --lg-b: rgba(255,255,255,.04); --lg-edge: rgba(255,255,255,.18); --lg-hi: rgba(255,255,255,.3); --lg-lo: rgba(255,255,255,.05); --lg-sh: rgba(0,0,0,.5); --lg-in: rgba(0,0,0,.3); } }
+:root[data-theme="dark"] { --lg-a: rgba(255,255,255,.13); --lg-b: rgba(255,255,255,.04); --lg-edge: rgba(255,255,255,.18); --lg-hi: rgba(255,255,255,.3); --lg-lo: rgba(255,255,255,.05); --lg-sh: rgba(0,0,0,.5); --lg-in: rgba(0,0,0,.3); }
+body { position: relative; background: var(--bg); }
+body::before { content: ""; position: fixed; inset: -25%; z-index: -1; pointer-events: none; background: radial-gradient(38% 32% at 18% 22%, rgba(242,182,50,.6), transparent 70%), radial-gradient(42% 38% at 82% 18%, rgba(31,150,120,.5), transparent 70%), radial-gradient(46% 42% at 62% 86%, rgba(70,120,255,.34), transparent 70%), radial-gradient(34% 30% at 8% 88%, rgba(220,90,120,.26), transparent 70%); filter: blur(34px); animation: lgorbs 28s ease-in-out infinite alternate; }
+:root[data-theme="dark"] body::before { opacity: .55; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) body::before { opacity: .55; } }
+@keyframes lgorbs { 0% { transform: translate3d(0,0,0) scale(1); } 50% { transform: translate3d(3%,-3%,0) scale(1.07) rotate(2deg); } 100% { transform: translate3d(-3%,2%,0) scale(1.03) rotate(-2deg); } }
+form, .card, .ctrl, .backup, .tot, .scroll, .empty, .ucard, .exlist, .sheet-in, .tabs {
+  background: radial-gradient(120% 90% at 0% 0%, var(--lg-hi), transparent 46%), linear-gradient(145deg, var(--lg-a), var(--lg-b));
+  border: 1px solid var(--lg-edge); border-radius: 22px;
+  -webkit-backdrop-filter: blur(24px) saturate(1.9) brightness(1.04); backdrop-filter: blur(24px) saturate(1.9) brightness(1.04);
+  box-shadow: inset 0 1px 0 var(--lg-hi), inset 0 -1px 0 var(--lg-lo), inset 0 0 26px var(--lg-lo), 0 14px 34px var(--lg-sh), 0 2px 6px var(--lg-sh);
+}
+.tot.big { background: radial-gradient(120% 90% at 0% 0%, rgba(255,255,255,.32), transparent 50%), linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 70%, #000)); border-color: rgba(255,255,255,.35); }
+.scroll { border-radius: 18px; }
+input, select, textarea { background: var(--lg-in); border: 1px solid var(--lg-edge); border-radius: 14px; box-shadow: inset 0 1px 3px rgba(0,0,0,.1), 0 1px 0 var(--lg-hi); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 28%, transparent), inset 0 1px 3px rgba(0,0,0,.08); }
+button { border-radius: 16px; background: linear-gradient(180deg, var(--lg-hi), var(--lg-b)); border: 1px solid var(--lg-edge); box-shadow: inset 0 1px 0 var(--lg-hi), 0 4px 12px var(--lg-sh); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+button.primary { background: linear-gradient(180deg, rgba(255,255,255,.38), rgba(255,255,255,0) 52%), linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 72%, #000)); border-color: rgba(255,255,255,.35); color: var(--accent-fg); box-shadow: inset 0 1px 0 rgba(255,255,255,.55), inset 0 -2px 6px rgba(0,0,0,.18), 0 8px 20px color-mix(in srgb, var(--accent) 40%, transparent); }
+button.link { background: none; border: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.tabs button { background: none; border: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.tabs button[aria-selected="true"] { background: linear-gradient(180deg, rgba(255,255,255,.4), rgba(255,255,255,0) 55%), linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 72%, #000)); box-shadow: inset 0 1px 0 rgba(255,255,255,.55), 0 6px 16px color-mix(in srgb, var(--accent) 45%, transparent); }
+.hero { background: radial-gradient(110% 120% at 0% 0%, rgba(255,255,255,.28), transparent 46%), var(--hero-bg); border: 1px solid rgba(255,255,255,.3); border-radius: 26px; box-shadow: inset 0 1px 0 rgba(255,255,255,.4), 0 16px 40px rgba(10,40,30,.3); }
+.sheet { background: rgba(10,25,20,.35); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.sheet-in { background: linear-gradient(145deg, color-mix(in srgb, var(--surface) 88%, transparent), color-mix(in srgb, var(--surface) 74%, transparent)); }
+.pbtn { background: linear-gradient(180deg, var(--lg-hi), var(--lg-b)); border-radius: 16px; }
+.pbtn[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 40%, transparent), 0 6px 16px var(--lg-sh); }
+th { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+/* mobile: floating bottom bar */
+@media (max-width: 999px) {
+  body { padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px)); }
+  .tabs { position: fixed; left: 10px; right: 10px; top: auto; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); display: flex; gap: 2px; padding: 6px; border-radius: 30px; overflow-x: auto; overflow-y: hidden; z-index: 35; scrollbar-width: none; max-width: 640px; margin: 0 auto; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tabs button { flex: 0 0 auto; min-width: 62px; border-radius: 22px; }
+  .tabs.one button, .tabs.two button { flex: 1; }
+  #toast, .toast { bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+}
+/* floating quick-entry button */
+#qe-fab { position: fixed; right: 16px; bottom: calc(92px + env(safe-area-inset-bottom, 0px)); width: 58px; height: 58px; min-height: 0; padding: 0; border-radius: 50%; font-size: 1.5rem; z-index: 34; background: radial-gradient(circle at 30% 25%, rgba(255,255,255,.85), rgba(255,255,255,.2) 60%), linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 70%, #000)); border: 1px solid rgba(255,255,255,.6); box-shadow: inset 0 1px 0 #fff, 0 12px 28px color-mix(in srgb, var(--accent) 50%, transparent); }
+@media (min-width: 1000px) { #qe-fab { right: 28px; bottom: 28px; } }
+body.authmode #qe-fab, body.viewer #qe-fab { display: none; }
+#qe-fab[hidden] { display: none; }
+#qe textarea { min-height: 90px; }
+#qe-prev { margin: 0; }
+#qe-prev.ok { background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--fg); }
+#qe-mic.rec { background: linear-gradient(135deg, #e0453a, #a8261d); color: #fff; animation: qepulse 1.1s infinite; }
+@keyframes qepulse { 50% { box-shadow: 0 0 0 8px rgba(224,69,58,.25); } }
+/* comparison bars */
+.cbar { display: grid; gap: 3px; margin: 8px 0; } .cbar .cl { font-weight: 700; font-size: .85rem; }
+.cbar .cr { display: flex; align-items: center; gap: 8px; } .cbar .cr span { height: 12px; border-radius: 6px; display: block; } .cbar .cr em { font-style: normal; font-size: .78rem; color: var(--muted); }
+.ba { background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 60%, #fff)); } .bb { background: linear-gradient(90deg, #8a94a6, #c3cad6); }
+.legend { font-size: .8rem; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; } .legend span { width: 14px; height: 10px; border-radius: 5px; display: inline-block; }
+/* party viewer */
+#viewer { padding: 4px 0 40px; display: flex; flex-direction: column; gap: 12px; }
+body.viewer .hero, body.viewer #auth, body.viewer #app { display: none !important; }
+body.viewer { padding-left: 16px; padding-bottom: 24px; }
+.vwhead { text-align: center; } .vwco { font-family: Georgia, serif; font-style: italic; font-size: 1.5rem; }
+@media (min-width: 1000px) { body.viewer { padding: 24px; } #viewer { max-width: 900px; margin: 0 auto; width: 100%; } }
 </style>
 
 <div class="wrap" dir="ltr" lang="en">
@@ -305,6 +366,7 @@ body.authmode .authcard .alink { text-align: center; }
   </header>
 
   <section id="auth" class="panel"></section>
+  <div id="viewer" hidden></div>
   <div id="app" hidden>
 
   <div class="tabs" role="tablist">
@@ -315,6 +377,8 @@ body.authmode .authcard .alink { text-align: center; }
     <button type="button" role="tab" data-tab="heads" aria-selected="false"><i>🧾</i>Expense ledger</button>
     <button type="button" role="tab" data-tab="accts" aria-selected="false"><i>🏦</i>Accounts</button>
     <button type="button" role="tab" data-tab="report" aria-selected="false"><i>📊</i>Report</button>
+    <button type="button" role="tab" data-tab="ana" aria-selected="false"><i>📈</i>Analysis</button>
+    <button type="button" role="tab" data-tab="sal" aria-selected="false"><i>💼</i>Salary</button>
     <button type="button" role="tab" data-tab="users" aria-selected="false"><i>👤</i>User</button>
     <button type="button" role="tab" data-tab="staff" aria-selected="false" hidden><i>🧾</i>Expenses</button>
   </div>
@@ -350,7 +414,9 @@ body.authmode .authcard .alink { text-align: center; }
 
     <form id="trip-form" autocomplete="off">
       <h2>New trip</h2>
-      <label class="full" for="t-date">Trip date<input id="t-date" type="date" required></label>
+      <label for="t-date">Bilty date (from)<input id="t-date" type="date" required></label>
+      <label for="t-dateto">Completed date (to)<input id="t-dateto" type="date"></label>
+      <p class="sub full">“To” can stay empty. It is filled automatically when you mark the trip completed.</p>
       <label class="full" for="t-party">Party (owner of the goods)<input id="t-party" list="dl-party" required placeholder="e.g. Ahmed Traders"></label>
       <label class="full" for="t-goods">Goods (with quantity)<input id="t-goods" required placeholder="e.g. 40 bags of flour"></label>
       <label for="t-from">From<input id="t-from" required placeholder="Lahore"></label>
@@ -452,6 +518,7 @@ body.authmode .authcard .alink { text-align: center; }
       <button type="button" data-act="sh-text" data-what="party">📤 Share text</button>
       <button type="button" data-act="sh-pdf" data-what="party">📄 PDF</button>
     </div>
+    <div id="pl-box"></div>
     <div id="party-detail" class="panel"></div>
   </section>
 
@@ -510,6 +577,57 @@ body.authmode .authcard .alink { text-align: center; }
       <button type="button" data-act="sh-pdf" data-what="report">📄 PDF</button>
     </div>
     <div id="r-body" class="panel"></div>
+  </section>
+
+  <section class="panel" id="p-ana" hidden>
+    <h2>Ageing report</h2>
+    <div class="ctrl"><label for="ag-date">As of date<input id="ag-date" type="date"></label></div>
+    <div class="sbar">
+      <button type="button" data-act="sh-text" data-what="ageing">📤 Share text</button>
+      <button type="button" data-act="sh-pdf" data-what="ageing">📄 PDF</button>
+    </div>
+    <div id="ag-body" class="panel"></div>
+    <h2>Profit comparison</h2>
+    <div class="ctrl">
+      <label for="cp-a">Month<input id="cp-a" type="month"></label>
+      <label for="cp-b">Compare with<input id="cp-b" type="month"></label>
+    </div>
+    <div class="sbar">
+      <button type="button" data-act="sh-text" data-what="compare">📤 Share text</button>
+      <button type="button" data-act="sh-pdf" data-what="compare">📄 PDF</button>
+    </div>
+    <div id="cp-body" class="panel"></div>
+  </section>
+
+  <section class="panel" id="p-sal" hidden>
+    <div class="totals" id="sa-tiles"></div>
+    <div class="ctrl">
+      <label for="sa-month">Month<input id="sa-month" type="month"></label>
+      <label for="sa-drv">Driver<select id="sa-drv"></select></label>
+    </div>
+    <div id="sa-all"></div>
+    <div id="sa-detail" class="panel"></div>
+    <form id="sa-ent-form" autocomplete="off">
+      <h2>Advance, salary paid, bonus or deduction</h2>
+      <label class="full" for="se-drv">Driver<input id="se-drv" list="dl-sdrv" required placeholder="Driver name"></label>
+      <label for="se-kind">Type<select id="se-kind"><option value="advance">Advance given to driver</option><option value="paid">Salary paid</option><option value="bonus">Bonus</option><option value="deduct">Deduction (fine / damage)</option></select></label>
+      <label for="se-amt">Amount (Rs)<input id="se-amt" type="number" min="1" required placeholder="0"></label>
+      <label for="se-date">Date<input id="se-date" type="date" required></label>
+      <label for="se-acct">Paid from account<select id="se-acct"></select></label>
+      <label class="full" for="se-note">Note<input id="se-note" placeholder="Optional"></label>
+      <button class="primary full" type="submit">Save entry</button>
+    </form>
+    <form id="sa-prof-form" autocomplete="off">
+      <h2>Driver salary setup</h2>
+      <label class="full" for="sp-name">Driver<input id="sp-name" list="dl-sdrv" required placeholder="Driver name"></label>
+      <label for="sp-sal">Monthly salary (Rs)<input id="sp-sal" type="number" min="0" placeholder="0"></label>
+      <label for="sp-start">Salary starts from month<input id="sp-start" type="month"></label>
+      <label for="sp-comm">Commission per completed trip (Rs)<input id="sp-comm" type="number" min="0" placeholder="0"></label>
+      <label for="sp-pct">Commission % of freight<input id="sp-pct" type="number" min="0" step="0.1" placeholder="0"></label>
+      <p class="sub full">Commission is counted in the month the trip was completed (the “to” date of the trip). Advances are deducted automatically and carried forward.</p>
+      <button class="primary full" type="submit">Save driver setup</button>
+    </form>
+    <datalist id="dl-sdrv"></datalist>
   </section>
 
   <section class="panel" id="p-users" hidden>
@@ -571,7 +689,7 @@ body.authmode .authcard .alink { text-align: center; }
       <p class="sub full" id="pw-msg" role="status"></p>
       <p class="sub full">This login keeps this phone signed in. Data is not encrypted, so also keep a lock on your phone.</p>
     </form>
-    <p class="sub" id="app-ver">App version 3.7</p>
+    <p class="sub" id="app-ver">App version 4.0</p>
   </section>
 
   <section class="panel" id="p-staff" hidden>
@@ -616,6 +734,22 @@ body.authmode .authcard .alink { text-align: center; }
   <div id="slipview" class="sheet" hidden>
     <img id="sv-img" alt="Slip">
     <button type="button" class="primary" data-act="sv-close">Close</button>
+  </div>
+  <button type="button" id="qe-fab" aria-label="Quick entry" hidden>🎤</button>
+  <div id="qe" class="sheet" hidden>
+    <div class="sheet-in">
+      <h2>Quick entry</h2>
+      <p class="sub">Type or speak. Examples: “diesel 15000 LEA-1234”, “toll tax 1500”, “advance Usman 5000”, “received Ahmed Traders 50000”.</p>
+      <textarea id="qe-text" aria-label="Quick entry text" placeholder="diesel 15000 LEA-1234"></textarea>
+      <label id="qe-lang-w" for="qe-lang">Speech language<select id="qe-lang"><option value="en-IN">English</option><option value="ur-PK">اردو</option><option value="hi-IN">Hindi / Roman Urdu</option></select></label>
+      <p class="sub" id="qe-tip" hidden>To speak, tap the microphone key on your phone keyboard while typing in the box above.</p>
+      <p class="note" id="qe-prev"></p>
+      <div class="sbar">
+        <button type="button" id="qe-mic" data-qe="mic">🎤 Speak</button>
+        <button type="button" class="primary" id="qe-add" data-qe="add" disabled>Add entry</button>
+        <button type="button" data-qe="close">Close</button>
+      </div>
+    </div>
   </div>
   <div id="sheet" class="sheet" hidden>
     <div class="sheet-in">
@@ -670,13 +804,13 @@ body.authmode .authcard .alink { text-align: center; }
   function inP(d, pre) { return !!d && String(d).indexOf(pre) === 0; }
   function cmpDate(a, b) { return a < b ? -1 : a > b ? 1 : 0; }
 
-  var trips = [], pays = [], gexp = [], accts = [], aent = [], docs = [], actlog = [];
-  function stObj() { return { trips: trips, pays: pays, gexp: gexp, accts: accts, aent: aent, docs: docs, log: actlog }; }
+  var trips = [], pays = [], gexp = [], accts = [], aent = [], docs = [], actlog = [], sal = [], drvp = [], plinks = {};
+  function stObj() { return { trips: trips, pays: pays, gexp: gexp, accts: accts, aent: aent, docs: docs, log: actlog, sal: sal, drvp: drvp, plinks: plinks }; }
   var ui = { tab: "home", party: null, head: null, editTrip: null, editRow: null, confirm: null, rmode: "day", rval: today(), rfrom: "", rto: "", pf: "", pt: "", hf: "", ht: "", acct: null, af: "", at: "", editAcct: false };
   var restored = false;
   try {
     var raw = localStorage.getItem(KEY);
-    if (raw) { var o = JSON.parse(raw); trips = o.trips || []; pays = o.pays || []; gexp = o.gexp || []; accts = o.accts || []; aent = o.aent || []; docs = o.docs || []; actlog = o.log || []; restored = true; }
+    if (raw) { var o = JSON.parse(raw); trips = o.trips || []; pays = o.pays || []; gexp = o.gexp || []; accts = o.accts || []; aent = o.aent || []; docs = o.docs || []; actlog = o.log || []; sal = o.sal || []; drvp = o.drvp || []; plinks = o.plinks || {}; restored = true; }
   } catch (e) {}
   if (!restored) {
     trips = [
@@ -698,7 +832,7 @@ body.authmode .authcard .alink { text-align: center; }
   trips.forEach(function (t) { if (!t.date) t.date = today(); if (!t.exp) t.exp = []; });
   function saveLocal() { try { localStorage.setItem(KEY, JSON.stringify(stObj())); } catch (e) {} }
   var snap = null, logBy = null;
-  function logCols() { return { trips: trips, pays: pays, gexp: gexp, accts: accts, aent: aent, docs: docs }; }
+  function logCols() { return { trips: trips, pays: pays, gexp: gexp, accts: accts, aent: aent, docs: docs, sal: sal, drvp: drvp }; }
   function snapInit() { snap = {}; var c = logCols(); Object.keys(c).forEach(function (k) { var m = {}; c[k].forEach(function (x) { m[x.id] = JSON.stringify(x); }); snap[k] = m; }); }
   function logLabel(col, x) {
     if (col === "trips") return (x.party || NOPARTY) + " · " + x.from + " → " + x.to + " · " + x.veh;
@@ -706,6 +840,8 @@ body.authmode .authcard .alink { text-align: center; }
     if (col === "gexp") return tl(x.head) + " · " + money(x.amt || 0) + (x.kind === "udhar" ? " (credit)" : x.kind === "pay" ? " (payment)" : "");
     if (col === "accts") return "Account " + x.name;
     if (col === "aent") return (x.kind === "in" ? "Deposit " : "Withdrawal ") + money(x.amt || 0);
+    if (col === "sal") return (SKIND[x.kind] || x.kind) + " " + x.drv + " · " + money(x.amt || 0);
+    if (col === "drvp") return "Driver setup " + x.name;
     return x.veh + " · " + x.item;
   }
   function logDiff() {
@@ -1017,7 +1153,8 @@ body.authmode .authcard .alink { text-align: center; }
     ensurePend(t);
     var st = STAGES.map(function (k) { return '<option value="' + k + '"' + (k === t.stage ? " selected" : "") + ">" + LABELS[k] + "</option>"; }).join("");
     return '<form class="rowform" data-form="edit-trip" data-id="' + t.id + '">' +
-      '<label class="full">Trip date<input name="date" type="date" required value="' + esc(t.date) + '"></label>' +
+      '<label>Bilty date (from)<input name="date" type="date" required value="' + esc(t.date) + '"></label>' +
+      '<label>Completed date (to)<input name="dateto" type="date" value="' + esc(t.dateTo || "") + '"></label>' +
       '<label class="full">Party<input name="party" list="dl-party" required value="' + esc(t.party || "") + '"></label>' +
       '<label class="full">Goods<input name="goods" required value="' + esc(t.goods) + '"></label>' +
       '<label>From<input name="from" required value="' + esc(t.from) + '"></label>' +
@@ -1098,7 +1235,7 @@ body.authmode .authcard .alink { text-align: center; }
         return esc(tl(e.type)) + " " + Math.round(e.amt).toLocaleString("en-US") + (e.udhar ? " (Credit)" : "");
       }).join(" · ");
       var h = '<div class="card" id="trip-' + t.id + '"><div class="top"><div style="min-width:0"><div class="name">' + esc(pname(t)) + " — " + esc(t.goods) + '</div>';
-      h += '<div class="meta">' + esc(t.from) + " → " + esc(t.to) + " · " + esc(t.veh) + (t.drv ? " · " + esc(t.drv) : "") + " · <b>" + esc(t.date) + "</b> · <b>" + tcode(t) + "</b></div></div>";
+      h += '<div class="meta">' + esc(t.from) + " → " + esc(t.to) + " · " + esc(t.veh) + (t.drv ? " · " + esc(t.drv) : "") + " · <b>" + esc(t.date) + "</b>" + (t.dateTo ? " → <b>" + esc(t.dateTo) + "</b>" + tdays(t) : "") + " · <b>" + tcode(t) + "</b></div></div>";
       h += '<div><div class="price">' + money(t.freight) + (t.div ? '<div class="sub">+ ' + money(t.div) + ' diversion</div>' : "") + (t.extra ? '<div class="sub">+ ' + money(t.extra) + ' extra</div>' : "") + '</div><span class="chip ' + t.stage + '">' + LABELS[t.stage] + "</span></div></div>";
       h += '<div class="calc"><span>Expense: <b>' + money(ex) + '</b></span><span>Profit: <b class="' + cls(pr) + '">' + money(pr) + "</b></span></div>";
       if (fuelTxt(t)) h += '<div class="meta">Fuel: ' + esc(fuelTxt(t)) + "</div>";
@@ -1306,6 +1443,7 @@ body.authmode .authcard .alink { text-align: center; }
     $("acct-info").textContent = fbOn() ? "Connected to server" : "Only on this phone (not connected to the server)";
   }
   function tcode(t) { return "#" + String(t.id).slice(-4); }
+  function tdays(t) { if (!t.dateTo || !t.date) return ""; var n = Math.round((new Date(t.dateTo) - new Date(t.date)) / 864e5); return isFinite(n) && n >= 0 ? " (" + (n + 1) + (n ? " days" : " day") + ")" : ""; }
   function tlabel(t) { return tcode(t) + " · " + t.date + " · " + t.from + " → " + t.to + " · " + t.veh; }
   function addToTrip(x) {
     var t = find(x.tid); if (!t) return false;
@@ -1351,7 +1489,7 @@ body.authmode .authcard .alink { text-align: center; }
     updCarry();
     lists();
     if (isStaff()) { if (ui.tab !== "users") ui.tab = "staff"; } else if (ui.tab === "staff") ui.tab = "home";
-    ["home", "trips", "done", "party", "heads", "accts", "report", "users", "staff"].forEach(function (k) { $("p-" + k).hidden = ui.tab !== k; });
+    ["home", "trips", "done", "party", "heads", "accts", "report", "sal", "ana", "users", "staff"].forEach(function (k) { $("p-" + k).hidden = ui.tab !== k; });
     document.querySelector(".tabs").classList.toggle("two", isStaff());
     Array.prototype.forEach.call(document.querySelectorAll(".tabs button"), function (b) { b.hidden = isStaff() ? !(b.dataset.tab === "staff" || b.dataset.tab === "users") : b.dataset.tab === "staff"; });
     Array.prototype.forEach.call(document.querySelectorAll(".tabs button"), function (b) { b.setAttribute("aria-selected", String(b.dataset.tab === ui.tab)); });
@@ -1362,7 +1500,9 @@ body.authmode .authcard .alink { text-align: center; }
     else if (ui.tab === "staff") renderStaff();
     else if (ui.tab === "users") renderUsers();
     else if (ui.tab === "accts") renderAccts();
+    else if (ui.tab === "sal" || ui.tab === "ana") { /* drawn by v4Render */ }
     else renderReport();
+    v4Render();
   }
   function find(id) { return trips.filter(function (t) { return t.id === Number(id); })[0]; }
 
@@ -1374,6 +1514,7 @@ body.authmode .authcard .alink { text-align: center; }
     var v = [];
     trips.forEach(function (t) { if (t.cashMode === "bank" && t.cashAcct && (t.cash || 0) > 0 && acctById(t.cashAcct)) v.push({ id: t.id + 0.5, acct: t.cashAcct, kind: "out", amt: t.cash, date: t.date, note: "Driver cash for trip " + t.from + " → " + t.to + " · " + t.veh, virt: true }); });
     pays.forEach(function (p) { if (p.kind !== "bill" && p.acct && p.amt > 0 && acctById(p.acct)) v.push({ id: p.id + 0.25, acct: p.acct, kind: "in", amt: p.amt, date: p.date, note: "Received from " + (p.party || NOPARTY) + (p.note ? " · " + p.note : ""), virt: true }); });
+    sal.forEach(function (x) { if ((x.kind === "advance" || x.kind === "paid") && x.acct && x.amt > 0 && acctById(x.acct)) v.push({ id: x.id + 0.75, acct: x.acct, kind: "out", amt: x.amt, date: x.date, note: (x.kind === "advance" ? "Advance to driver " : "Salary paid to ") + x.drv + (x.note ? " · " + x.note : ""), virt: true }); });
     return aent.concat(v);
   }
   function acctBal(id) { var a = acctById(id); return (a ? Number(a.opening) || 0 : 0) + sum(aentAll().filter(function (x) { return x.acct === id; }), aDelta); }
@@ -1761,7 +1902,8 @@ body.authmode .authcard .alink { text-align: center; }
       '.empty{color:#6b756f;font-style:italic;padding:4px 0}.ft{margin-top:22px;border-top:1px solid #cfd8d2;padding-top:6px;color:#6b756f;font-size:10.5px;display:flex;justify-content:space-between}' +
       '</style></head><body><div class="hd">' + LOGO + '<div class="co"><div class="en">' + CO_EN + '</div><div class="ur">' + CO_UR + '</div></div>' +
       '<div class="meta"><b>' + esc(kind || title) + '</b>Generated ' + today() + '</div></div>' + body +
-      '<div class="ft"><span>' + CO_EN + '</span><span>Generated ' + today() + '</span></div></body></html>';
+      '<div class="ft"><span>' + CO_EN + '</span><span>Generated ' + today() + '</span></div></body><script>if("serviceWorker"in navigator)addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})</script>
+</html>';
   }
   function box(l, v, cl, big) { return '<div class="box' + (big ? " big" : "") + '"><div class="l">' + l + '</div><div class="v ' + (cl || "") + '">' + v + "</div></div>"; }
   function tbl(head, rows, numCols) {
@@ -1771,7 +1913,7 @@ body.authmode .authcard .alink { text-align: center; }
 
   /* trip */
   function tripTextEn(t, full) {
-    var L = ["*" + CO_EN + "*", full ? "TRIP REPORT" : "TRIP BILL", "Trip " + tcode(t), "Invoice No: " + invNo(t), "", "Date: " + t.date, "Party: " + pn(t), "Goods: " + t.goods, "Route: " + arrow(t), "Vehicle: " + t.veh + (t.drv ? " | Driver: " + t.drv : ""), "Freight: " + money(t.freight)];
+    var L = ["*" + CO_EN + "*", full ? "TRIP REPORT" : "TRIP BILL", "Trip " + tcode(t), "Invoice No: " + invNo(t), "", (t.dateTo ? "Bilty date: " + t.date + " | Completed: " + t.dateTo : "Date: " + t.date), "Party: " + pn(t), "Goods: " + t.goods, "Route: " + arrow(t), "Vehicle: " + t.veh + (t.drv ? " | Driver: " + t.drv : ""), "Freight: " + money(t.freight)];
     if (t.div) L.push("Diversion / extra km" + (t.divNote ? " (" + t.divNote + ")" : "") + ": " + money(t.div), "Total bill: " + money(bill(t)));
     if (full && t.extra) L.push("Extra income (not in party ledger): " + money(t.extra) + (t.extraNote ? " - " + t.extraNote : ""));
     if (full && fuelTxt(t)) L.push("Fuel: " + fuelTxt(t));
@@ -1785,7 +1927,7 @@ body.authmode .authcard .alink { text-align: center; }
   }
   function tripBodyEn(t, full) {
     var kv = function (k, v) { return "<tr><th>" + k + "</th><td>" + v + "</td></tr>"; };
-    var h = "<h2>" + (full ? "Trip Report" : "Trip Bill") + " &middot; " + tcode(t) + '</h2><table class="kv">' + kv("Invoice no.", invNo(t)) + kv("Date", esc(t.date)) + kv("Party", esc(pn(t))) + kv("Goods", esc(t.goods)) + kv("Route", esc(arrow(t))) + kv("Vehicle", esc(t.veh) + (t.drv ? " &middot; Driver: " + esc(t.drv) : "")) + kv("Status", STAGE_EN[t.stage]) + kv("Freight", "<b>" + money(t.freight) + "</b>") + (t.div ? kv("Diversion / extra km", "<b>" + money(t.div) + "</b>" + (t.divNote ? " &middot; " + esc(t.divNote) : "")) + kv("Total bill", "<b>" + money(bill(t)) + "</b>") : "") + (full && t.extra ? kv("Extra income", "<b>" + money(t.extra) + "</b>" + (t.extraNote ? " &middot; " + esc(t.extraNote) : "")) : "") + "</table>";
+    var h = "<h2>" + (full ? "Trip Report" : "Trip Bill") + " &middot; " + tcode(t) + '</h2><table class="kv">' + kv("Invoice no.", invNo(t)) + (t.dateTo ? kv("Bilty date (from)", esc(t.date)) + kv("Completed (to)", esc(t.dateTo) + esc(tdays(t))) : kv("Date", esc(t.date))) + kv("Party", esc(pn(t))) + kv("Goods", esc(t.goods)) + kv("Route", esc(arrow(t))) + kv("Vehicle", esc(t.veh) + (t.drv ? " &middot; Driver: " + esc(t.drv) : "")) + kv("Status", STAGE_EN[t.stage]) + kv("Freight", "<b>" + money(t.freight) + "</b>") + (t.div ? kv("Diversion / extra km", "<b>" + money(t.div) + "</b>" + (t.divNote ? " &middot; " + esc(t.divNote) : "")) + kv("Total bill", "<b>" + money(bill(t)) + "</b>") : "") + (full && t.extra ? kv("Extra income", "<b>" + money(t.extra) + "</b>" + (t.extraNote ? " &middot; " + esc(t.extraNote) : "")) : "") + "</table>";
     if (full) {
       h += "<h2>Expenses</h2>" + (t.exp.length ? tbl(["Head", "Type", "Amount"], t.exp.map(function (e) { return tr([esc(tl(e.type)), e.udhar ? "Credit" : "Cash", money(e.amt)], [2]); }).concat([tr(["Total", "", money(expTotal(t))], [2], "tot")]), [2]) : '<div class="empty">No expenses recorded.</div>');
       var cs = cashSpent(t), pr = profit(t);
@@ -1913,6 +2055,13 @@ body.authmode .authcard .alink { text-align: center; }
     } else if (what === "head") {
       if (!ui.head) { toast("Select an expense head first."); return; }
       var hm = headModel(); title = "Expense-Ledger-" + hm.name.replace(/\s+/g, "-") + "-" + today(); text = headTextEn(hm); body = headBodyEn(hm); kind = "Expense Ledger";
+    } else if (what === "salary") {
+      var sm = salModel(); if (!sm) { toast("Select a driver first."); return; }
+      title = "Driver-Statement-" + sm.name.replace(/\s+/g, "-") + "-" + sm.m; text = salTextEn(sm); body = salBodyEn(sm); kind = "Driver Statement";
+    } else if (what === "ageing") {
+      var ag = ageingModel(ui.ag || today()); title = "Ageing-Report-" + ag.asOf; text = ageingTextEn(ag); body = ageingBodyEn(ag); kind = "Ageing Report";
+    } else if (what === "compare") {
+      var cm = cmpModel(); title = "Profit-Comparison-" + cm.a + "-vs-" + cm.b; text = cmpTextEn(cm); body = cmpBodyEn(cm); kind = "Profit Comparison";
     }
     if (!text) { toast("Nothing to share yet."); return; }
     if (pdf) {
@@ -2177,7 +2326,7 @@ body.authmode .authcard .alink { text-align: center; }
     var terms = q.toLowerCase().split(/\s+/).filter(Boolean);
     if (!terms.length) return [];
     return trips.filter(function (t) {
-      var hay = [t.date, pname(t), t.goods, t.from, t.to, t.veh, t.drv, String(t.freight), t.divNote, t.extraNote, t.cashNote, LABELS[t.stage]].join(" ").toLowerCase();
+      var hay = [t.date, t.dateTo, pname(t), t.goods, t.from, t.to, t.veh, t.drv, String(t.freight), t.divNote, t.extraNote, t.cashNote, LABELS[t.stage]].join(" ").toLowerCase();
       return terms.every(function (w) { return hay.indexOf(w) >= 0; });
     }).sort(function (a, b) { return cmpDate(b.date, a.date) || b.id - a.id; });
   }
@@ -2407,6 +2556,7 @@ body.authmode .authcard .alink { text-align: center; }
     var jump = null;
     if (act === "next" && t) {
       t.stage = t.stage === "wait" ? "load" : "done";
+      if (t.stage === "done" && !t.dateTo) t.dateTo = today();
       save();
     } else if (act === "edit-trip" && t) {
       if (ui.editTrip === t.id) clearPend("e" + t.id + ":");
@@ -2437,7 +2587,7 @@ body.authmode .authcard .alink { text-align: center; }
       if (!o2 || !Array.isArray(o2.trips)) { bkMsg("This backup text is not valid. Copy the full text again and paste it."); }
       else if (!ui.rc) { ui.rc = true; b.textContent = "Sure you want to restore? Current data will be replaced"; }
       else {
-        trips = o2.trips; pays = Array.isArray(o2.pays) ? o2.pays : []; gexp = Array.isArray(o2.gexp) ? o2.gexp : []; accts = Array.isArray(o2.accts) ? o2.accts : []; aent = Array.isArray(o2.aent) ? o2.aent : []; docs = Array.isArray(o2.docs) ? o2.docs : []; actlog = Array.isArray(o2.log) ? o2.log : [];
+        trips = o2.trips; pays = Array.isArray(o2.pays) ? o2.pays : []; gexp = Array.isArray(o2.gexp) ? o2.gexp : []; accts = Array.isArray(o2.accts) ? o2.accts : []; aent = Array.isArray(o2.aent) ? o2.aent : []; docs = Array.isArray(o2.docs) ? o2.docs : []; sal = Array.isArray(o2.sal) ? o2.sal : []; drvp = Array.isArray(o2.drvp) ? o2.drvp : []; plinks = o2.plinks && typeof o2.plinks === "object" ? o2.plinks : {}; actlog = Array.isArray(o2.log) ? o2.log : [];
         trips.forEach(function (t) { if (!t.date) t.date = today(); if (!t.exp) t.exp = []; });
         ui.rc = false; b.textContent = "Restore data"; $("bk-in").value = ""; snapInit(); actlog.unshift({ ts: Date.now(), by: me ? me.user : "admin", col: "all", op: "Restored", label: "Data restored from a backup" }); save(); bkMsg("Data restored.");
       }
@@ -2507,7 +2657,7 @@ body.authmode .authcard .alink { text-align: center; }
       return;
     }
     if (f.id === "trip-form") {
-      trips.push({ id: Date.now(), party: $("t-party").value.trim(), goods: $("t-goods").value.trim(), from: $("t-from").value.trim(), to: $("t-to").value.trim(), veh: $("t-veh").value.trim(), drv: $("t-drv").value.trim(), freight: Number($("t-fr").value) || 0, km: Number($("t-km").value) || 0, litres: Number($("t-ltr").value) || 0, cashAcct: Number($("t-cacct").value) || 0, div: Number($("t-div").value) || 0, divNote: $("t-dnote").value.trim(), extra: Number($("t-extra").value) || 0, extraNote: $("t-xnote").value.trim(), cash: Number($("t-cash").value) || 0, carry: carryFor($("t-drv").value, $("t-veh").value, 0), cashNote: $("t-cnote").value.trim(), cashMode: $("t-cmode").value, cashSlips: (pend["n:cash"] || []).slice(), stage: "wait", date: $("t-date").value || today(), exp: [] });
+      trips.push({ id: Date.now(), party: $("t-party").value.trim(), goods: $("t-goods").value.trim(), from: $("t-from").value.trim(), to: $("t-to").value.trim(), veh: $("t-veh").value.trim(), drv: $("t-drv").value.trim(), freight: Number($("t-fr").value) || 0, km: Number($("t-km").value) || 0, litres: Number($("t-ltr").value) || 0, cashAcct: Number($("t-cacct").value) || 0, div: Number($("t-div").value) || 0, divNote: $("t-dnote").value.trim(), extra: Number($("t-extra").value) || 0, extraNote: $("t-xnote").value.trim(), cash: Number($("t-cash").value) || 0, carry: carryFor($("t-drv").value, $("t-veh").value, 0), cashNote: $("t-cnote").value.trim(), cashMode: $("t-cmode").value, cashSlips: (pend["n:cash"] || []).slice(), stage: "wait", date: $("t-date").value || today(), dateTo: $("t-dateto").value || "", exp: [] });
       clearPend("n:"); f.reset(); refreshSlipLabels(); save(); render(); $("t-party").focus();
     } else if (f.id === "pay-form") {
       var name = $("pay-party").value.trim() || NOPARTY;
@@ -2521,7 +2671,7 @@ body.authmode .authcard .alink { text-align: center; }
       var t = find(f.dataset.id);
       if (t) {
         var fe = f.elements, oldIds = tripSlipIds(t);
-        t.date = fe.date.value || t.date; t.party = fe.party.value.trim(); t.goods = fe.goods.value.trim();
+        t.date = fe.date.value || t.date; if (fe.dateto.value || t.dateTo) t.dateTo = fe.dateto.value; t.party = fe.party.value.trim(); t.goods = fe.goods.value.trim();
         t.from = fe.from.value.trim(); t.to = fe.to.value.trim(); t.veh = fe.veh.value.trim(); t.drv = fe.drv.value.trim();
         t.freight = Number(fe.freight.value) || 0; t.km = Number(fe.km.value) || 0; t.litres = Number(fe.ltr.value) || 0; t.cashAcct = Number(fe.cacct.value) || 0; t.div = Number(fe.div.value) || 0; t.divNote = fe.dnote.value.trim(); t.extra = Number(fe.extra.value) || 0; t.extraNote = fe.xnote.value.trim(); t.cash = Number(fe.cash.value) || 0; t.carry = Number(fe.carry.value) || 0; t.cashNote = fe.cnote.value.trim(); t.stage = fe.stage.value; t.exp = readExp(f, "e" + t.id);
         t.cashMode = fe.cmode.value; t.cashSlips = (pend["e" + t.id + ":cash"] || []).slice();
@@ -2971,7 +3121,7 @@ body.authmode .authcard .alink { text-align: center; }
   /* Data sync */
   function fbDirty() { try { return localStorage.getItem("ncs-dirty") === "1"; } catch (e) { return false; } }
   function applyData(o, ts) {
-    trips = o.trips || []; pays = o.pays || []; gexp = o.gexp || []; accts = o.accts || []; aent = o.aent || []; docs = o.docs || []; actlog = o.log || [];
+    trips = o.trips || []; pays = o.pays || []; gexp = o.gexp || []; accts = o.accts || []; aent = o.aent || []; docs = o.docs || []; actlog = o.log || []; sal = o.sal || []; drvp = o.drvp || []; plinks = o.plinks || {};
     snapInit();
     trips.forEach(function (t) { if (!t.date) t.date = today(); if (!t.exp) t.exp = []; });
     saveLocal();
@@ -2989,7 +3139,7 @@ body.authmode .authcard .alink { text-align: center; }
     fdb("PUT", "data", { json: JSON.stringify(stObj()), ts: ts }).then(function () {
       try { localStorage.setItem("ncs-ts", String(ts)); if (v === fbVer) localStorage.removeItem("ncs-dirty"); } catch (e) {}
       if (v !== fbVer) pushNow(); else setSync("ok");
-      pubTrips(); dailyBackup();
+      pubTrips(); dailyBackup(); plPushAll();
     }).catch(function (e) { setSync("err"); if (e.status === 401 || e.status === 403) fbToken().catch(function () {}); });
   }
   function busyInput() { var a = document.activeElement; return !!(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) || !!ui.editTrip || !!ui.editRow; }
@@ -3181,6 +3331,345 @@ body.authmode .authcard .alink { text-align: center; }
     }
   });
 
+  /* ================= v4: salary, ageing, comparison, party link, quick entry ================= */
+  function ym(d) { return String(d || "").slice(0, 7); }
+  function mAdd(m, n) { var y = Number(m.slice(0, 4)), k = Number(m.slice(5, 7)) - 1 + n; y += Math.floor(k / 12); k = ((k % 12) + 12) % 12; return y + "-" + pad(k + 1); }
+  function lc(s) { return String(s || "").trim().toLowerCase(); }
+  function opt2(v, l, sel) { return '<option value="' + esc(v) + '"' + (sel ? " selected" : "") + ">" + esc(l) + "</option>"; }
+  function mLabel(m) { var y = Number(m.slice(0, 4)), k = Number(m.slice(5, 7)) - 1; return new Date(y, k, 1).toLocaleString("en-US", { month: "long", year: "numeric" }); }
+  function drvNames() {
+    var seen = {}, out = [];
+    function add(n) { n = String(n || "").trim(); if (n && !seen[lc(n)]) { seen[lc(n)] = 1; out.push(n); } }
+    drvp.forEach(function (p) { add(p.name); });
+    trips.forEach(function (t) { add(t.drv); });
+    sal.forEach(function (x) { add(x.drv); });
+    return out.sort(function (a, b) { return a.localeCompare(b); });
+  }
+  function drvProf(n) { return drvp.filter(function (p) { return lc(p.name) === lc(n); })[0] || null; }
+  function salMonth(name, m) {
+    var p = drvProf(name), on = !!p && (!p.start || m >= p.start);
+    var tl2 = trips.filter(function (t) { return t.stage === "done" && lc(t.drv) === lc(name) && ym(t.dateTo || t.date) === m; });
+    var cm = on ? sum(tl2, function (t) { return (Number(p.comm) || 0) + (Number(p.commPct) || 0) * (t.freight || 0) / 100; }) : 0;
+    var es = sal.filter(function (x) { return lc(x.drv) === lc(name) && ym(x.date) === m; });
+    var f = function (k) { return sum(es.filter(function (x) { return x.kind === k; }), function (x) { return Number(x.amt) || 0; }); };
+    return { salary: on ? Number(p.salary) || 0 : 0, commN: tl2.length, comm: cm, bonus: f("bonus"), deduct: f("deduct"), advance: f("advance"), paid: f("paid"), entries: es };
+  }
+  function salStat(name, m) {
+    var p = drvProf(name), fs = sal.filter(function (x) { return lc(x.drv) === lc(name); }).map(function (x) { return ym(x.date); });
+    if (p && p.start) fs.push(p.start);
+    var first = fs.sort()[0], bal = 0, prev = 0, cur = salMonth(name, m), guard = 0;
+    if (first && first <= m) {
+      for (var mm = first; mm <= m && guard < 600; mm = mAdd(mm, 1), guard++) {
+        var s = salMonth(name, mm); if (mm === m) prev = bal;
+        bal += s.salary + s.comm + s.bonus - s.deduct - s.advance - s.paid;
+      }
+    } else bal = 0;
+    cur.prev = prev; cur.closing = bal; cur.gross = cur.salary + cur.comm + cur.bonus - cur.deduct;
+    return cur;
+  }
+  function salCost(m) { return sum(drvNames(), function (n) { var s = salMonth(n, m); return s.salary + s.comm + s.bonus - s.deduct; }); }
+  var SKIND = { advance: "Advance given", paid: "Salary paid", bonus: "Bonus", deduct: "Deduction" };
+
+  function renderSal() {
+    if (!ui.sm) ui.sm = today().slice(0, 7);
+    $("sa-month").value = ui.sm;
+    var names = drvNames();
+    $("dl-sdrv").innerHTML = names.map(function (n) { return '<option value="' + esc(n) + '">'; }).join("");
+    if (ui.sd && names.map(lc).indexOf(lc(ui.sd)) < 0) ui.sd = "";
+    $("sa-drv").innerHTML = opt2("", "All drivers", !ui.sd) + names.map(function (n) { return opt2(n, n, lc(n) === lc(ui.sd)); }).join("");
+    var ac = $("se-acct"), av = ac.value; ac.innerHTML = '<option value="">— not recorded in any account —</option>' + accts.map(function (a) { return '<option value="' + a.id + '">' + esc(a.name) + "</option>"; }).join(""); ac.value = av;
+    var rows = names.map(function (n) { return { n: n, s: salStat(n, ui.sm) }; });
+    var pay = sum(rows, function (r) { return r.s.closing > 0 ? r.s.closing : 0; }), owe = sum(rows, function (r) { return r.s.closing < 0 ? -r.s.closing : 0; });
+    $("sa-tiles").innerHTML = tile("To pay drivers", money(pay)) + tile("Advances to recover", money(owe)) + tile("Salary cost · " + mLabel(ui.sm), money(sum(rows, function (r) { return r.s.gross; })), true);
+    $("sa-all").innerHTML = rows.length ? '<div class="scroll"><table style="min-width:520px"><tr><th>Driver</th><th>Salary + comm.</th><th>Advance</th><th>Paid</th><th>Balance</th></tr>' +
+      rows.map(function (r) { var s = r.s; return '<tr><td><button type="button" class="link" data-sa="open" data-n="' + esc(r.n) + '">' + esc(r.n) + "</button></td><td class='n'>" + money(s.salary + s.comm) + "</td><td class='n'>" + money(s.advance) + "</td><td class='n'>" + money(s.paid) + "</td><td class='n'><b class='" + (s.closing < 0 ? "neg" : "") + "'>" + money(s.closing) + "</b></td></tr>"; }).join("") + "</table></div>" :
+      '<div class="empty">No drivers yet. Add a driver below or create a trip with a driver name.</div>';
+    var d = $("sa-detail");
+    if (!ui.sd) { d.innerHTML = rows.length ? '<p class="sub">Tap a driver name to see the statement.</p>' : ""; return; }
+    var s = salStat(ui.sd, ui.sm), p = drvProf(ui.sd);
+    var kv = function (k, v, c) { return "<tr><th>" + k + "</th><td class='n'><b class='" + (c || "") + "'>" + v + "</b></td></tr>"; };
+    var h = '<div class="card"><div class="top"><div class="name">' + esc(ui.sd) + " · " + esc(mLabel(ui.sm)) + "</div></div>";
+    h += '<div class="scroll"><table class="kv" style="min-width:300px">' + kv("Previous balance", money(s.prev), s.prev < 0 ? "neg" : "") + kv("Monthly salary", money(s.salary)) + kv("Trip commission (" + s.commN + " trips)", money(s.comm)) + kv("Bonus", money(s.bonus)) + kv("Deductions", "- " + money(s.deduct)) + kv("Advances given", "- " + money(s.advance)) + kv("Salary paid", "- " + money(s.paid)) + kv(s.closing >= 0 ? "Balance to pay driver" : "Driver owes us (advance)", money(Math.abs(s.closing)), s.closing < 0 ? "neg" : "pos") + "</table></div>";
+    h += '<div class="sbar"><button type="button" data-act="sh-text" data-what="salary">📤 Share text</button><button type="button" data-act="sh-pdf" data-what="salary">📄 PDF</button></div>';
+    h += (p ? '<div class="meta">Setup: salary ' + money(p.salary || 0) + " · per trip " + money(p.comm || 0) + (p.commPct ? " + " + p.commPct + "% of freight" : "") + (p.start ? " · from " + esc(p.start) : "") + ' · <button type="button" class="link" data-sa="edit-prof" data-n="' + esc(p.name) + '">Edit</button> · <button type="button" class="link" data-sa="del-prof" data-n="' + esc(p.name) + '">' + (ui.cf === "dp" + p.id ? "Sure? Tap again" : "Remove setup") + "</button></div>" : '<div class="meta">No salary setup for this driver yet. Fill the form below if the driver has a monthly salary or trip commission.</div>');
+    if (s.entries.length) h += '<div class="scroll"><table style="min-width:420px"><tr><th>Date</th><th>Type</th><th>Amount</th><th>Note</th><th></th></tr>' + s.entries.slice().sort(function (a, b) { return cmpDate(a.date, b.date) || a.id - b.id; }).map(function (x) { return "<tr><td>" + esc(x.date) + "</td><td>" + esc(SKIND[x.kind] || x.kind) + "</td><td class='n'>" + money(x.amt) + "</td><td>" + esc((x.note || "") + (x.acct && acctById(x.acct) ? " (" + acctById(x.acct).name + ")" : "")) + '</td><td><button type="button" class="link" data-sa="del-ent" data-id="' + x.id + '">' + (ui.cf === "se" + x.id ? "Sure?" : "Delete") + "</button></td></tr>"; }).join("") + "</table></div>";
+    d.innerHTML = h + "</div>";
+  }
+  function salModel() { return ui.sd ? { name: ui.sd, m: ui.sm || today().slice(0, 7), s: salStat(ui.sd, ui.sm || today().slice(0, 7)) } : null; }
+  function salTextEn(x) {
+    var s = x.s, L = ["*" + CO_EN + "*", "DRIVER STATEMENT: " + x.name, mLabel(x.m), "", "Previous balance: " + money(s.prev), "Monthly salary: " + money(s.salary), "Trip commission (" + s.commN + " trips): " + money(s.comm)];
+    if (s.bonus) L.push("Bonus: " + money(s.bonus)); if (s.deduct) L.push("Deductions: -" + money(s.deduct));
+    L.push("Advances given: -" + money(s.advance), "Salary paid: -" + money(s.paid), "", (s.closing >= 0 ? "Balance to pay driver: " : "Driver owes us: ") + money(Math.abs(s.closing)));
+    if (s.entries.length) { L.push("", "Entries:"); s.entries.forEach(function (e) { L.push("- " + e.date + " | " + (SKIND[e.kind] || e.kind) + " | " + money(e.amt) + (e.note ? " | " + e.note : "")); }); }
+    return L.join("\n");
+  }
+  function salBodyEn(x) {
+    var s = x.s, kv = function (k, v) { return "<tr><th>" + k + "</th><td>" + v + "</td></tr>"; };
+    var h = "<h2>Driver Statement: " + esc(x.name) + " &middot; " + esc(mLabel(x.m)) + '</h2><table class="kv">' + kv("Previous balance", money(s.prev)) + kv("Monthly salary", money(s.salary)) + kv("Trip commission (" + s.commN + " trips)", money(s.comm)) + kv("Bonus", money(s.bonus)) + kv("Deductions", "- " + money(s.deduct)) + kv("Advances given", "- " + money(s.advance)) + kv("Salary paid", "- " + money(s.paid)) + "</table>";
+    h += '<div class="grid">' + box(s.closing >= 0 ? "Balance to pay driver" : "Driver owes us (advance)", money(Math.abs(s.closing)), s.closing < 0 ? "neg" : "pos", true) + "</div>";
+    h += "<h2>Entries</h2>" + (s.entries.length ? tbl(["Date", "Type", "Amount", "Note"], s.entries.map(function (e) { return tr([esc(e.date), esc(SKIND[e.kind] || e.kind), money(e.amt), esc(e.note || "")], [2]); }), [2]) : '<div class="empty">No entries this month.</div>');
+    return h;
+  }
+
+  /* ----- ageing ----- */
+  function ageingModel(asOf) {
+    var rows = [], T = { b: [0, 0, 0, 0], adv: 0, total: 0 };
+    partyNames().forEach(function (n) {
+      if (n === NOPARTY) return;
+      var e = entries(n), cr = sum(e, function (x) { return x.credit; }), bal = sum(e, function (x) { return x.debit - x.credit; });
+      if (Math.abs(bal) < 1) return;
+      var left = cr, b = [0, 0, 0, 0];
+      e.filter(function (x) { return x.debit > 0; }).sort(function (a, c) { return cmpDate(a.date, c.date) || a.id - c.id; }).forEach(function (d) {
+        var amt = d.debit; if (left >= amt) { left -= amt; return; }
+        amt -= left; left = 0;
+        var age = Math.round((new Date(asOf + "T00:00:00") - new Date(d.date + "T00:00:00")) / 864e5);
+        b[age <= 30 ? 0 : age <= 60 ? 1 : age <= 90 ? 2 : 3] += amt;
+      });
+      var r = { name: n, b: b, adv: left > 0 ? left : 0, total: bal };
+      rows.push(r); for (var i = 0; i < 4; i++) T.b[i] += b[i]; T.adv += r.adv; T.total += bal;
+    });
+    rows.sort(function (a, b) { return b.total - a.total; });
+    return { asOf: asOf, rows: rows, T: T };
+  }
+  function ageingTextEn(a) {
+    var L = ["*" + CO_EN + "*", "AGEING REPORT as of " + a.asOf, ""];
+    a.rows.forEach(function (r) { L.push(r.name + ": 0-30 " + money(r.b[0]) + " | 31-60 " + money(r.b[1]) + " | 61-90 " + money(r.b[2]) + " | 90+ " + money(r.b[3]) + (r.adv ? " | Advance " + money(r.adv) : "") + " | Total " + money(r.total)); });
+    L.push("", "Total receivable: " + money(a.T.total)); return L.join("\n");
+  }
+  function ageingRowsHtml(a, plain) {
+    return a.rows.map(function (r) { var c = function (v, hot) { return v ? (hot && !plain ? "<b class='neg'>" + money(v) + "</b>" : money(v)) : "-"; }; return tr([esc(r.name), c(r.b[0]), c(r.b[1]), c(r.b[2], 1), c(r.b[3], 1), r.adv ? money(r.adv) : "-", money(r.total)], [1, 2, 3, 4, 5, 6]); }).concat([tr(["Total", money(a.T.b[0]), money(a.T.b[1]), money(a.T.b[2]), money(a.T.b[3]), money(a.T.adv), money(a.T.total)], [1, 2, 3, 4, 5, 6], "tot")]);
+  }
+  function ageingBodyEn(a) {
+    return "<h2>Ageing Report &middot; as of " + esc(a.asOf) + "</h2>" + '<div class="grid">' + box("0-30 days", money(a.T.b[0])) + box("31-60 days", money(a.T.b[1])) + box("61-90 days", money(a.T.b[2]), a.T.b[2] ? "neg" : "") + box("Over 90 days", money(a.T.b[3]), a.T.b[3] ? "neg" : "") + box("Total receivable", money(a.T.total), "", true) + "</div>" +
+      (a.rows.length ? tbl(["Party", "0-30", "31-60", "61-90", "90+", "Advance", "Total"], ageingRowsHtml(a, true), [1, 2, 3, 4, 5, 6]) : '<div class="empty">No outstanding balances.</div>');
+  }
+
+  /* ----- profit comparison ----- */
+  function monthStat(m) {
+    var d = trips.filter(function (t) { return t.stage === "done" && inP(t.date, m); }), ge = gexp.filter(function (g) { return g.kind !== "pay" && inP(g.date, m); });
+    var fr = sum(d, function (t) { return t.freight; }), dv = sum(d, function (t) { return t.div || 0; }), xt = sum(d, function (t) { return t.extra || 0; }), te = sum(d, expTotal);
+    var gt = sum(ge, function (g) { return g.amt; }), sc = salCost(m), tp = fr + dv + xt - te, g = { route: {}, veh: {}, party: {} };
+    d.forEach(function (t) { var pr = earn(t) - expTotal(t); [["route", arrow(t)], ["veh", t.veh], ["party", pn(t)]].forEach(function (kv) { var o = g[kv[0]][kv[1]] = g[kv[0]][kv[1]] || { n: 0, p: 0 }; o.n++; o.p += pr; }); });
+    return { m: m, n: d.length, fr: fr, dv: dv, xt: xt, te: te, tp: tp, gt: gt, sc: sc, net: tp - gt - sc, g: g };
+  }
+  function cmpModel() {
+    var a = ui.ca || today().slice(0, 7), b = ui.cb || mAdd(a, -1), A = monthStat(a), B = monthStat(b);
+    var met = [["Trips completed", "n", 0, 1], ["Freight", "fr", 0, 1], ["Diversion", "dv", 0, 1], ["Extra income", "xt", 0, 1], ["Trip expenses", "te", 1, 1], ["Trip profit", "tp", 0, 1], ["General expenses", "gt", 1, 1], ["Driver salary cost", "sc", 1, 1], ["Net profit", "net", 0, 1]];
+    var groups = {};
+    ["route", "veh", "party"].forEach(function (k) {
+      var keys = {}; Object.keys(A.g[k]).concat(Object.keys(B.g[k])).forEach(function (x) { keys[x] = 1; });
+      groups[k] = Object.keys(keys).map(function (x) { var pa = (A.g[k][x] || { p: 0 }).p, pb = (B.g[k][x] || { p: 0 }).p; return { k: x, a: pa, b: pb, na: (A.g[k][x] || { n: 0 }).n, nb: (B.g[k][x] || { n: 0 }).n }; }).sort(function (x, y) { return Math.abs(y.a) + Math.abs(y.b) - Math.abs(x.a) - Math.abs(x.b); }).slice(0, 8);
+    });
+    return { a: a, b: b, A: A, B: B, met: met, groups: groups };
+  }
+  function chg(a, b, bad, isMoney) {
+    var d = a - b, pc = b ? Math.round(d / Math.abs(b) * 100) : (a ? 100 : 0), up = d > 0, good = d === 0 ? null : (bad ? !up : up);
+    return { txt: (d > 0 ? "+" : d < 0 ? "-" : "") + (isMoney ? money(Math.abs(d)) : Math.abs(d)) + (d ? " (" + (d > 0 ? "+" : "-") + Math.abs(pc) + "%)" : ""), cl: good === null ? "" : good ? "pos" : "neg" };
+  }
+  function cmpTextEn(c) {
+    var L = ["*" + CO_EN + "*", "PROFIT COMPARISON", mLabel(c.a) + " vs " + mLabel(c.b), ""];
+    c.met.forEach(function (m) { var isM = m[1] !== "n"; L.push(m[0] + ": " + (isM ? money(c.A[m[1]]) : c.A[m[1]]) + " vs " + (isM ? money(c.B[m[1]]) : c.B[m[1]]) + " (" + chg(c.A[m[1]], c.B[m[1]], m[2], isM).txt + ")"); });
+    [["route", "By route"], ["veh", "By vehicle"], ["party", "By party"]].forEach(function (g) { if (c.groups[g[0]].length) { L.push("", g[1] + " (profit):"); c.groups[g[0]].forEach(function (x) { L.push("- " + x.k + ": " + money(x.a) + " vs " + money(x.b)); }); } });
+    return L.join("\n");
+  }
+  function cmpBodyEn(c) {
+    var h = "<h2>Profit Comparison &middot; " + esc(mLabel(c.a)) + " vs " + esc(mLabel(c.b)) + "</h2>";
+    h += tbl(["", esc(mLabel(c.a)), esc(mLabel(c.b)), "Change"], c.met.map(function (m) { var isM = m[1] !== "n", x = chg(c.A[m[1]], c.B[m[1]], m[2], isM); return tr([m[0], isM ? money(c.A[m[1]]) : String(c.A[m[1]]), isM ? money(c.B[m[1]]) : String(c.B[m[1]]), '<span class="' + x.cl + '">' + x.txt + "</span>"], [1, 2, 3], m[1] === "net" ? "tot" : ""); }), [1, 2, 3]);
+    [["route", "By Route"], ["veh", "By Vehicle"], ["party", "By Party"]].forEach(function (g) { if (c.groups[g[0]].length) h += "<h2>" + g[1] + " (profit)</h2>" + tbl([g[1].slice(3), esc(mLabel(c.a)), esc(mLabel(c.b)), "Change"], c.groups[g[0]].map(function (x) { var y = chg(x.a, x.b, 0, true); return tr([esc(x.k), money(x.a), money(x.b), '<span class="' + y.cl + '">' + y.txt + "</span>"], [1, 2, 3]); }), [1, 2, 3]); });
+    return h;
+  }
+  function renderAna() {
+    if (!ui.ag) ui.ag = today(); $("ag-date").value = ui.ag;
+    var a = ageingModel(ui.ag);
+    $("ag-body").innerHTML = '<div class="totals">' + tile("0-30 days", money(a.T.b[0])) + tile("31-60 days", money(a.T.b[1])) + tile("61-90 days", money(a.T.b[2])) + tile("Over 90 days", money(a.T.b[3])) + tile("Total receivable", money(a.T.total), true) + "</div>" +
+      (a.rows.length ? '<div class="scroll"><table style="min-width:560px"><tr><th>Party</th><th>0-30</th><th>31-60</th><th>61-90</th><th>90+</th><th>Advance</th><th>Total</th></tr>' + ageingRowsHtml(a).join("") + "</table></div>" : '<div class="empty">No outstanding balances.</div>');
+    if (!ui.ca) { ui.ca = today().slice(0, 7); ui.cb = mAdd(ui.ca, -1); }
+    $("cp-a").value = ui.ca; $("cp-b").value = ui.cb;
+    var c = cmpModel(), mx = Math.max(1, Math.abs(c.A.fr + c.A.dv + c.A.xt), Math.abs(c.B.fr + c.B.dv + c.B.xt), Math.abs(c.A.te + c.A.gt + c.A.sc), Math.abs(c.B.te + c.B.gt + c.B.sc), Math.abs(c.A.net), Math.abs(c.B.net));
+    var bar = function (lbl, va, vb) { var w = function (v) { return Math.max(2, Math.abs(v) / mx * 100); }; return '<div class="cbar"><div class="cl">' + lbl + '</div><div class="cr"><span class="ba" style="width:' + w(va) + '%"></span><em>' + money(va) + '</em></div><div class="cr"><span class="bb" style="width:' + w(vb) + '%"></span><em>' + money(vb) + "</em></div></div>"; };
+    var h = '<div class="card"><div class="legend"><span class="ba"></span>' + esc(mLabel(c.a)) + ' <span class="bb"></span>' + esc(mLabel(c.b)) + "</div>" + bar("Income", c.A.fr + c.A.dv + c.A.xt, c.B.fr + c.B.dv + c.B.xt) + bar("All costs", c.A.te + c.A.gt + c.A.sc, c.B.te + c.B.gt + c.B.sc) + bar("Net profit", c.A.net, c.B.net) + "</div>";
+    h += '<div class="scroll"><table style="min-width:420px"><tr><th></th><th>' + esc(mLabel(c.a)) + "</th><th>" + esc(mLabel(c.b)) + "</th><th>Change</th></tr>" + c.met.map(function (m) { var isM = m[1] !== "n", x = chg(c.A[m[1]], c.B[m[1]], m[2], isM); return "<tr><td>" + m[0] + "</td><td class='n'>" + (isM ? money(c.A[m[1]]) : c.A[m[1]]) + "</td><td class='n'>" + (isM ? money(c.B[m[1]]) : c.B[m[1]]) + "</td><td class='n'><b class='" + x.cl + "'>" + x.txt + "</b></td></tr>"; }).join("") + "</table></div>";
+    [["route", "Route"], ["veh", "Vehicle"], ["party", "Party"]].forEach(function (g) { if (c.groups[g[0]].length) h += '<h2>By ' + g[1].toLowerCase() + " (profit)</h2>" + '<div class="scroll"><table style="min-width:420px"><tr><th>' + g[1] + "</th><th>" + esc(mLabel(c.a)) + "</th><th>" + esc(mLabel(c.b)) + "</th><th>Change</th></tr>" + c.groups[g[0]].map(function (x) { var y = chg(x.a, x.b, 0, true); return "<tr><td>" + esc(x.k) + "</td><td class='n'>" + money(x.a) + "</td><td class='n'>" + money(x.b) + "</td><td class='n'><b class='" + y.cl + "'>" + y.txt + "</b></td></tr>"; }).join("") + "</table></div>"; });
+    $("cp-body").innerHTML = h;
+  }
+
+  /* ----- party read-only link ----- */
+  var plHash = {};
+  function plBase() {
+    var b = ""; try { b = localStorage.getItem("ncs-pubbase") || ""; } catch (e) {}
+    if (!b) b = /^https?:$/.test(location.protocol) ? location.href.split("#")[0].split("?")[0] : "https://wasi05.github.io/NC-IOS/";
+    return b;
+  }
+  function plSnap(name) {
+    var e = entries(name), tb = sum(e, function (x) { return x.debit; }), tc = sum(e, function (x) { return x.credit; });
+    return { name: name, tb: tb, tc: tc, bal: tb - tc, rows: e.map(function (x) { return [x.date, partyRowText(x), x.debit || 0, x.credit || 0, x.bal]; }) };
+  }
+  function plPush(name, force) {
+    var tok = plinks[name]; if (!tok || !(fbSess && role === "admin")) return Promise.resolve();
+    var js = JSON.stringify(plSnap(name)); if (!force && plHash[tok] === js) return Promise.resolve();
+    return fdb("PUT", "pub/" + tok, { json: js, ts: Date.now() }).then(function () { plHash[tok] = js; });
+  }
+  function plPushAll() { Object.keys(plinks).forEach(function (n) { plPush(n).catch(function () {}); }); }
+  function plToken() { var a = new Uint8Array(15), s = ""; try { crypto.getRandomValues(a); } catch (e) { for (var i = 0; i < 15; i++) a[i] = Math.floor(Math.random() * 256); } for (var j = 0; j < 15; j++) s += (a[j] % 36).toString(36); return s + Date.now().toString(36).slice(-5); }
+  function plBox() {
+    var box = $("pl-box"); if (!box) return;
+    if (!(role === "admin" && fbOn() && fbSess) || !ui.party || ui.party === NOPARTY) { box.innerHTML = ""; return; }
+    var tok = plinks[ui.party], h = '<div class="card"><div class="name">🔗 Share live ledger with ' + esc(ui.party) + "</div>";
+    if (tok) {
+      var url = plBase().replace(/\/?$/, "/") + "?v=" + tok;
+      h += '<p class="sub">The party can open this link any time and see their ledger (read only). It updates by itself when you save.</p><label class="full">Link<input id="pl-url" readonly value="' + esc(url) + '"></label>' +
+        '<div class="sbar"><button type="button" data-pl="copy">📋 Copy</button><button type="button" data-pl="wa">💬 WhatsApp</button><button type="button" data-pl="off">' + (ui.cf === "pl" + tok ? "Sure? Tap again" : "Turn off link") + "</button></div>";
+    } else h += '<p class="sub">Create a private link. Anyone who has the link can view this party’s ledger, but cannot change anything.</p><div class="sbar"><button type="button" class="primary" data-pl="new">Create link</button></div>';
+    h += '<details><summary class="sub">Link address (for the app)</summary><label class="full">Website address of the app<input id="pl-base" value="' + esc(plBase()) + '" placeholder="https://yourname.github.io/repo/"></label><button type="button" data-pl="base">Save address</button></details></div>';
+    box.innerHTML = h;
+  }
+  function plClick(b) {
+    var k = b.getAttribute("data-pl"), n = ui.party;
+    if (k === "new") { plinks[n] = plToken(); save(); plPush(n, true).then(function () { render(); toast("Link created"); }).catch(function (e) { delete plinks[n]; save(); render(); toast("Could not create the link. Check the internet and Firebase rules."); }); }
+    else if (k === "copy") { var u = $("pl-url"); try { navigator.clipboard.writeText(u.value).then(function () { toast("Link copied"); }, function () { u.select(); toast("Select and copy the link"); }); } catch (e) { u.select(); } }
+    else if (k === "wa") { var txt = "New Chaudhry Cargo Service - ledger of " + n + ":\n" + $("pl-url").value; if (hasNative("share")) AndroidBridge.share("Ledger", txt); else window.open("https://wa.me/?text=" + encodeURIComponent(txt), "_blank"); }
+    else if (k === "off") {
+      var tok = plinks[n]; if (ui.cf !== "pl" + tok) { ui.cf = "pl" + tok; plBox(); return; }
+      ui.cf = null; fdb("DELETE", "pub/" + tok).catch(function () {}); delete plHash[tok]; delete plinks[n]; save(); render(); toast("Link turned off");
+    } else if (k === "base") { try { localStorage.setItem("ncs-pubbase", $("pl-base").value.trim()); } catch (e) {} plBox(); toast("Saved"); }
+  }
+  function viewerHtml(s, ts) {
+    var rows = s.rows.map(function (r) { return "<tr><td>" + esc(r[0]) + "</td><td>" + esc(r[1]) + "</td><td class='n'>" + (r[2] ? money(r[2]) : "") + "</td><td class='n'>" + (r[3] ? money(r[3]) : "") + "</td><td class='n'>" + money(r[4]) + "</td></tr>"; }).join("");
+    return '<div class="vwhead"><div class="vwco">' + CO_EN + '</div><div class="sub">Party ledger (read only)</div></div><h2>' + esc(s.name) + "</h2>" +
+      '<div class="totals">' + tile("Total billed", money(s.tb)) + tile("Total received", money(s.tc)) + tile("Balance payable", money(s.bal), true) + "</div>" +
+      '<div class="scroll"><table style="min-width:460px"><tr><th>Date</th><th>Details</th><th>Bill</th><th>Received</th><th>Balance</th></tr>' + rows + "</table></div>" +
+      '<p class="sub">Last updated: ' + esc(new Date(ts || Date.now()).toLocaleString("en-GB")) + '</p><div class="sbar"><button type="button" data-vw="pdf">📄 Download PDF</button><button type="button" data-vw="refresh">↻ Refresh</button></div>';
+  }
+  function viewerMode(token) {
+    document.body.classList.add("viewer");
+    var host = $("viewer"), last = null; host.hidden = false; host.innerHTML = '<p class="sub">Loading…</p>';
+    function load() {
+      fetch(fbCfg().db + "/pub/" + encodeURIComponent(token) + ".json").then(function (r) { return r.json(); }).then(function (d) {
+        if (!d || !d.json) { host.innerHTML = '<div class="empty">This link is not valid or has been turned off. Please ask for a new link.</div>'; return; }
+        last = JSON.parse(d.json); host.innerHTML = viewerHtml(last, d.ts);
+      }).catch(function () { if (!last) host.innerHTML = '<div class="empty">Could not load. Check your internet and try again.</div>'; });
+    }
+    host.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-vw]"); if (!b) return;
+      if (b.getAttribute("data-vw") === "refresh") { load(); return; }
+      if (!last) return;
+      var body = "<h2>Party Ledger: " + esc(last.name) + "</h2>" + '<div class="grid">' + box("Total billed", money(last.tb)) + box("Total received", money(last.tc)) + box("Balance payable", money(last.bal), last.bal > 0 ? "neg" : "pos") + "</div>" +
+        tbl(["Date", "Details", "Bill", "Received", "Balance"], last.rows.map(function (r) { return tr([esc(r[0]), esc(r[1]), r[2] ? money(r[2]) : "", r[3] ? money(r[3]) : "", money(r[4])], [2, 3, 4]); }), [2, 3, 4]);
+      var f = new File([pdfFromHtml(docHtml("Party Ledger", body, "Party Ledger"))], "Ledger-" + last.name.replace(/[^\w]+/g, "-") + ".pdf", { type: "application/pdf" });
+      if (navigator.canShare && navigator.canShare({ files: [f] })) navigator.share({ files: [f], title: "Ledger" }).catch(function () {}); else saveBlob(f.name, f);
+    });
+    load(); setInterval(load, 60000);
+  }
+
+  /* ----- quick entry (voice or typed) ----- */
+  var NUMW = { zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90,
+    ek: 1, do: 2, teen: 3, char: 4, chaar: 4, panch: 5, paanch: 5, chhe: 6, chay: 6, saat: 7, aath: 8, nau: 9, das: 10, gyarah: 11, barah: 12, terah: 13, chaudah: 14, pandrah: 15, solah: 16, satrah: 17, atharah: 18, unnees: 19, bees: 20, pachees: 25, tees: 30, chalees: 40, pachaas: 50, saath: 60, sattar: 70, assi: 80, nabbe: 90,
+    "\u0627\u06cc\u06a9": 1, "\u062f\u0648": 2, "\u062a\u06cc\u0646": 3, "\u0686\u0627\u0631": 4, "\u067e\u0627\u0646\u0686": 5, "\u0686\u06be": 6, "\u0633\u0627\u062a": 7, "\u0622\u0679\u06be": 8, "\u0646\u0648": 9, "\u062f\u0633": 10, "\u067e\u0646\u062f\u0631\u06c1": 15, "\u0628\u06cc\u0633": 20, "\u067e\u0686\u06cc\u0633": 25, "\u062a\u06cc\u0633": 30, "\u0686\u0627\u0644\u06cc\u0633": 40, "\u067e\u0686\u0627\u0633": 50, "\u0633\u0627\u0679\u06be": 60, "\u0633\u062a\u0631": 70, "\u0627\u0633\u06cc": 80, "\u0646\u0648\u06d2": 90 };
+  var NUMM = { hundred: 100, sau: 100, "\u0633\u0648": 100, thousand: 1000, hazar: 1000, hazaar: 1000, hazr: 1000, "\u06c1\u0632\u0627\u0631": 1000, k: 1000, lakh: 100000, lac: 100000, "\u0644\u0627\u06a9\u06be": 100000, million: 1000000 };
+  function normDigits(s) { return String(s).replace(/[\u0660-\u0669]/g, function (c) { return c.charCodeAt(0) - 1632; }).replace(/[\u06f0-\u06f9]/g, function (c) { return c.charCodeAt(0) - 1776; }).replace(/(\d),(?=\d{3})/g, "$1"); }
+  function parseAmount(t) {
+    var tk = normDigits(t).toLowerCase().replace(/[.,!?؟]+(\s|$)/g, " ").split(/\s+/), best = 0, tot = 0, cur = 0, inn = false;
+    function flush() { if (inn) { var v = tot + cur; if (v > best) best = v; } tot = 0; cur = 0; inn = false; }
+    tk.forEach(function (w) {
+      var m = w.match(/^(\d+(?:\.\d+)?)(k|lakh|lac)?$/);
+      if (m) { var v = Number(m[1]) * (m[2] ? NUMM[m[2]] : 1); cur += v; inn = true; }
+      else if (NUMW.hasOwnProperty(w)) { cur += NUMW[w]; inn = true; }
+      else if (NUMM.hasOwnProperty(w) && inn) { if (NUMM[w] === 100) cur = (cur || 1) * 100; else { tot += (cur || 1) * NUMM[w]; cur = 0; } }
+      else if (NUMM.hasOwnProperty(w) && !inn && w !== "k") { cur = 1; inn = true; if (NUMM[w] === 100) cur = 100; else { tot += NUMM[w]; cur = 0; } }
+      else flush();
+    });
+    flush(); return best;
+  }
+  var HEADKW = [[/udhar\s*diesel|credit\s*diesel/, "Udhar Diesel"], [/diesel|\u0688\u06cc\u0632\u0644|dieswl|petrol/, "Net Diesel"], [/toll|tole|\u0679\u0648\u0644/, "Toll Tax"], [/motorway/, "Motorway Challan"], [/challan|chalan|police|\u0686\u0627\u0644\u0627\u0646|\u067e\u0648\u0644\u06cc\u0633/, "Police Challan"], [/mess|khana|khaana|\u06a9\u06be\u0627\u0646\u0627/, "Mess Expense"], [/tyre|tire|tyer|\u0679\u0627\u0626\u0631/, "Tyre Expense"], [/grease|service|\u0633\u0631\u0648\u0633/, "Grease/Service"], [/repair|maintenance|mistri|mechanic|\u0645\u0633\u062a\u0631\u06cc|\u0645\u0631\u0645\u062a/, "Maintenance Bill"], [/labou?r|loading|unloading|mazdoori|\u0645\u0632\u062f\u0648\u0631\u06cc/, "Loading/Unloading"], [/phone|load\s*card|easyload/, "Phone Expense"], [/port\b/, "Port Expense"], [/chowki|border|chowkidar|\u0686\u0648\u06a9\u06cc/, "Border/Chowki"], [/cleaner/, "Cleaner"], [/laundry|dhobi/, "Laundry"]];
+  function qeParse(txt) {
+    var t = normDigits(txt).toLowerCase(), out = { ok: false, msg: "" };
+    if (!t.trim()) { out.msg = "Type or speak an entry, for example “diesel 15000 LEA-1234”."; return out; }
+    var veh = "", t2 = normDigits(txt), seenV = {};
+    trips.forEach(function (x) {
+      if (!x.veh || seenV[x.veh]) return; seenV[x.veh] = 1;
+      var parts = x.veh.match(/[A-Za-z]+|\d+/g); if (!parts) return;
+      var rx = new RegExp("(^|[^a-z0-9])" + parts.map(function (q) { return q.replace(/[^a-z0-9]/gi, ""); }).join("[\\s-]*") + "(?![a-z0-9])", "i");
+      if (rx.test(t2)) { veh = x.veh; t2 = t2.replace(rx, " "); }
+    });
+    t2 = t2.replace(/\b([A-Z]{2,3})[\s-]*(\d{2,4})\b/g, function (m, a) { return /^(RS|PKR|RPS|NO)$/.test(a) ? m : " "; }).toLowerCase();
+    var amt = parseAmount(t2); out.amt = amt;
+    if (!(amt > 0)) { out.msg = "I could not find the amount. Say or type it, e.g. “toll tax 1500”."; return out; }
+    var has = function (rx) { return rx.test(t2); }, drv = "", party = "";
+    drvNames().forEach(function (n) { var l = lc(n); if ((t2.indexOf(l) >= 0 || (l.split(" ")[0].length >= 3 && new RegExp("\\b" + l.split(" ")[0].replace(/[^a-z0-9\u0600-\u06ff]/g, "") + "\\b").test(t2))) && n.length > drv.length) drv = n; });
+    partyNames().forEach(function (n) { var l = lc(n); if (n !== NOPARTY && (t2.indexOf(l) >= 0 || (l.split(" ")[0].length >= 4 && t2.indexOf(l.split(" ")[0]) >= 0)) && n.length > party.length) party = n; });
+    if (has(/advance|advnc|\u0627\u06cc\u0688\u0648\u0627\u0646\u0633/)) { out.type = "advance"; out.drv = drv; out.ok = !!drv; out.msg = drv ? "Driver advance · " + drv + " · " + money(amt) : "Which driver? Say the driver’s name too."; return out; }
+    if (has(/salary|tankhwah|tankhah|tankwa|\u062a\u0646\u062e\u0648\u0627\u06c1/)) { out.type = "paid"; out.drv = drv; out.ok = !!drv; out.msg = drv ? "Salary paid · " + drv + " · " + money(amt) : "Which driver? Say the driver’s name too."; return out; }
+    if (has(/received|receive|recd|wasool|wasooli|\u0648\u0635\u0648\u0644|mila|jama|payment/) && !has(/diesel|toll/)) { out.type = "party"; out.party = party; out.ok = !!party; out.msg = party ? "Payment received · " + party + " · " + money(amt) : "Which party? Say the party’s name too."; return out; }
+    var head = "";
+    HEADKW.some(function (k) { if (k[0].test(t2)) { head = k[1]; return true; } });
+    if (!head) headNames().some(function (h) { if (t2.indexOf(lc(h)) >= 0) { head = h; return true; } });
+    var ud = has(/udhar|credit|\u0627\u062f\u06be\u0627\u0631|baki/); if (ud && head === "Net Diesel") head = "Udhar Diesel";
+    if (!head) head = "Misc Expense";
+    var open = null; if (veh) trips.forEach(function (x) { if (x.stage !== "done" && x.veh === veh && (!open || x.id > open.id)) open = x; });
+    out.type = "exp"; out.head = head; out.udhar = ud || head === "Udhar Diesel"; out.veh = veh; out.trip = open; out.ok = true;
+    out.msg = "Expense · " + head + " · " + money(amt) + (out.udhar ? " (credit)" : "") + (open ? " · to trip " + open.veh + " " + open.from + " → " + open.to : (veh ? " · " + veh + " (no open trip, saved as general expense)" : " · general expense"));
+    return out;
+  }
+  function qeCommit(o) {
+    var id = Date.now();
+    if (o.type === "advance" || o.type === "paid") sal.push({ id: id, drv: o.drv, kind: o.type, amt: o.amt, date: today(), note: "Quick entry", acct: 0 });
+    else if (o.type === "party") pays.push({ id: id, party: o.party, amt: o.amt, note: "Quick entry", date: today(), acct: 0 });
+    else if (o.trip) o.trip.exp.push({ type: o.head, amt: o.amt, udhar: !!o.udhar });
+    else gexp.push({ id: id, head: o.head, kind: o.udhar ? "udhar" : "cash", amt: o.amt, note: "Quick entry" + (o.veh ? " · " + o.veh : ""), date: today(), by: me ? me.user : "" });
+    save(); render();
+  }
+  var qeRec = null, qeCur = null;
+  function qeUpdate() { var o = qeParse($("qe-text").value); qeCur = o; $("qe-prev").textContent = o.msg; $("qe-prev").className = "note" + (o.ok ? " ok" : ""); $("qe-add").disabled = !o.ok; }
+  function qeOpen() { $("qe").hidden = false; $("qe-text").value = ""; qeUpdate(); $("qe-lang-w").hidden = !SRC; $("qe-mic").hidden = !SRC; $("qe-tip").hidden = !!SRC; try { $("qe-text").focus(); } catch (e) {} }
+  var SRC = window.SpeechRecognition || window.webkitSpeechRecognition;
+  function qeMic() {
+    if (qeRec) { try { qeRec.stop(); } catch (e) {} return; }
+    var r = new SRC(); qeRec = r; r.lang = $("qe-lang").value; r.interimResults = true; r.maxAlternatives = 1;
+    $("qe-mic").textContent = "⏹ Stop"; $("qe-mic").classList.add("rec");
+    r.onresult = function (ev) { var s = ""; for (var i = 0; i < ev.results.length; i++) s += ev.results[i][0].transcript + " "; $("qe-text").value = s.trim(); qeUpdate(); };
+    var done = function () { qeRec = null; $("qe-mic").textContent = "🎤 Speak"; $("qe-mic").classList.remove("rec"); };
+    r.onend = done; r.onerror = function (e) { done(); toast(e && e.error === "not-allowed" ? "Microphone permission is blocked." : "Could not hear. Try again."); };
+    try { r.start(); } catch (e) { done(); }
+  }
+  function v4Render() {
+    var f = $("qe-fab"); if (f) f.hidden = isStaff();
+    if (ui.tab === "sal") renderSal(); else if (ui.tab === "ana") renderAna(); else if (ui.tab === "party") plBox();
+  }
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest ? e.target.closest("[data-sa],[data-pl],#qe-fab,[data-qe]") : null; if (!b) return;
+    if (b.id === "qe-fab") { qeOpen(); return; }
+    if (b.hasAttribute("data-qe")) { var k = b.getAttribute("data-qe"); if (k === "close") $("qe").hidden = true; else if (k === "mic") qeMic(); else if (k === "add" && qeCur && qeCur.ok) { qeCommit(qeCur); $("qe").hidden = true; toast("Added"); } return; }
+    if (b.hasAttribute("data-pl")) { plClick(b); return; }
+    var a = b.getAttribute("data-sa"), n = b.getAttribute("data-n");
+    if (a === "open") { ui.sd = n; renderSal(); }
+    else if (a === "edit-prof") { var p = drvProf(n); if (p) { $("sp-name").value = p.name; $("sp-sal").value = p.salary || ""; $("sp-comm").value = p.comm || ""; $("sp-pct").value = p.commPct || ""; $("sp-start").value = p.start || ""; $("sp-name").scrollIntoView({ block: "center" }); } }
+    else if (a === "del-prof") { var q = drvProf(n); if (!q) return; if (ui.cf !== "dp" + q.id) { ui.cf = "dp" + q.id; renderSal(); return; } ui.cf = null; drvp = drvp.filter(function (x) { return x.id !== q.id; }); save(); render(); }
+    else if (a === "del-ent") { var id = Number(b.getAttribute("data-id")); if (ui.cf !== "se" + id) { ui.cf = "se" + id; renderSal(); return; } ui.cf = null; sal = sal.filter(function (x) { return x.id !== id; }); save(); render(); }
+  });
+  document.addEventListener("change", function (e) {
+    var id = e.target.id;
+    if (id === "sa-month") { ui.sm = e.target.value || ui.sm; renderSal(); }
+    else if (id === "sa-drv") { ui.sd = e.target.value; renderSal(); }
+    else if (id === "ag-date") { ui.ag = e.target.value || today(); renderAna(); }
+    else if (id === "cp-a" || id === "cp-b") { ui[id === "cp-a" ? "ca" : "cb"] = e.target.value || ui[id === "cp-a" ? "ca" : "cb"]; renderAna(); }
+  });
+  document.addEventListener("input", function (e) { if (e.target.id === "qe-text") qeUpdate(); });
+  $("sa-prof-form").addEventListener("submit", function (e) {
+    e.preventDefault(); e.stopPropagation();
+    var nm = $("sp-name").value.trim(); if (!nm) return;
+    var o = drvProf(nm) || { id: Date.now() }; o.name = nm; o.salary = Number($("sp-sal").value) || 0; o.comm = Number($("sp-comm").value) || 0; o.commPct = Number($("sp-pct").value) || 0; o.start = $("sp-start").value || "";
+    if (drvp.indexOf(o) < 0) drvp.push(o);
+    ui.sd = nm; e.target.reset(); save(); render(); toast("Driver setup saved");
+  });
+  $("sa-ent-form").addEventListener("submit", function (e) {
+    e.preventDefault(); e.stopPropagation();
+    var nm = $("se-drv").value.trim(), amt = Number($("se-amt").value) || 0; if (!nm || amt <= 0) return;
+    var k = $("se-kind").value, d = $("se-date").value || today();
+    sal.push({ id: Date.now(), drv: nm, kind: k, amt: amt, date: d, note: $("se-note").value.trim(), acct: (k === "advance" || k === "paid") ? (Number($("se-acct").value) || 0) : 0 });
+    ui.sd = nm; ui.sm = ym(d); e.target.reset(); $("se-date").value = today(); save(); render(); toast("Saved");
+  });
+  $("se-date").value = today(); $("se-date").defaultValue = today();
+
   ["t-date", "p-date", "h-date", "s-date", "ae-date"].forEach(function (id) { $(id).defaultValue = today(); $(id).value = today(); });
   ["t-drv", "t-veh"].forEach(function (id) { $(id).addEventListener("input", updCarry); });
   $("p-kind").addEventListener("change", function () { $("p-acct-wrap").hidden = $("p-kind").value === "bill"; });
@@ -3189,8 +3678,10 @@ body.authmode .authcard .alink { text-align: center; }
   bkInfo();
   render();
   try { var __au = $("auth"), __sync = function () { document.body.classList.toggle("authmode", !__au.hidden); }; new MutationObserver(__sync).observe(__au, { attributes: true, attributeFilter: ["hidden"] }); __sync(); } catch (e) {}
-  bootAuth();
+  var __vt = null; try { __vt = (location.search.match(/[?&]v=([A-Za-z0-9]{10,60})/) || [])[1] || null; } catch (e) {}
+  if (__vt && fbOn()) viewerMode(__vt); else bootAuth();
 })();
 </script>
 
+<script>if("serviceWorker"in navigator)addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})</script>
 </html>
