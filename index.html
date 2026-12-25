@@ -337,7 +337,15 @@ body.authmode #qe-fab, body.viewer #qe-fab { display: none; }
 /* party viewer */
 #viewer { padding: 4px 0 40px; display: flex; flex-direction: column; gap: 12px; }
 body.viewer .hero, body.viewer #auth, body.viewer #app { display: none !important; }
-body.viewer { padding-left: 16px; padding-bottom: 24px; }
+body.viewer { padding: 12px 12px 24px; overflow-x: hidden; max-width: 100vw; box-sizing: border-box; }
+#viewer, #viewer > * { min-width: 0; max-width: 100%; box-sizing: border-box; }
+#viewer .totals { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+#viewer .vwt { display: none; } #viewer .vwc { display: flex; flex-direction: column; gap: 8px; }
+.vwr { border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; background: var(--surface); }
+.vwr .t { display: flex; gap: 10px; align-items: baseline; } .vwr .d { font-weight: 700; white-space: nowrap; font-size: .85rem; } .vwr .x { font-size: .88rem; overflow-wrap: anywhere; }
+.vwr .a { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 8px; font-size: .8rem; } .vwr .a div { background: color-mix(in srgb, var(--accent) 7%, transparent); border-radius: 8px; padding: 4px 6px; } .vwr .a small { display: block; color: var(--muted); font-size: .68rem; } .vwr .a b { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+@media (max-width: 420px) { #viewer .tot { padding: 8px 10px; } #viewer .tot .lbl { font-size: .7rem; } #viewer .tot .amt { font-size: .95rem; overflow-wrap: anywhere; } }
+@media (min-width: 700px) { #viewer .vwt { display: block; } #viewer .vwc { display: none; } #viewer .vwt table { min-width: 0; } }
 .vwhead { text-align: center; } .vwco { font-family: Georgia, serif; font-style: italic; font-size: 1.5rem; }
 @media (min-width: 1000px) { body.viewer { padding: 24px; } #viewer { max-width: 900px; margin: 0 auto; width: 100%; } }
 
@@ -358,6 +366,35 @@ body.locked .wrap, body.locked #qe-fab, body.locked .tabs { visibility: hidden; 
 #lk-forgot-box { display: flex; flex-direction: column; gap: 10px; width: 100%; text-align: left; }
 #lk-card2.shake { animation: lkshake .4s; } @keyframes lkshake { 20%, 60% { transform: translateX(-9px); } 40%, 80% { transform: translateX(9px); } }
 .chk { display: flex; align-items: center; gap: 10px; }
+
+/* ===== motion polish (v4.2): strong ease-out, short durations, transform+opacity only ===== */
+:root { --ease-out: cubic-bezier(0.23, 1, 0.32, 1); --ease-io: cubic-bezier(0.77, 0, 0.175, 1); --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1); }
+button { transition: transform .16s var(--ease-out), box-shadow .2s var(--ease-out), background-color .16s ease, border-color .16s ease, color .16s ease, opacity .16s ease; }
+button:active { transform: scale(.97); }
+.tabs button { transition: transform .16s var(--ease-out), background-color .2s ease, color .2s ease, box-shadow .2s var(--ease-out); }
+input, select, textarea { transition: border-color .16s ease, box-shadow .2s var(--ease-out); }
+.card { transition: box-shadow .2s var(--ease-out), transform .2s var(--ease-out); }
+@media (hover: none) { .card:hover { box-shadow: inherit; } }
+/* tab switch: panel fades and rises a few pixels */
+@keyframes pnlin { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.wrap > #app > .panel:not([hidden]), #app .panel[id^="p-"]:not([hidden]) { animation: pnlin .22s var(--ease-out) both; }
+/* sheets, quick entry, toast, lock screen */
+@keyframes sheetin { from { opacity: 0; transform: translateY(14px) scale(.97); } to { opacity: 1; transform: none; } }
+@keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
+@keyframes toastin { from { opacity: 0; transform: translate(-50%, 10px) scale(.96); } to { opacity: 1; transform: translate(-50%, 0) scale(1); } }
+.sheet:not([hidden]) { animation: fadein .18s ease-out both; }
+.sheet:not([hidden]) > * { animation: sheetin .24s var(--ease-drawer) both; }
+#toast:not([hidden]), .toast:not([hidden]) { animation: toastin .2s var(--ease-out) both; }
+#lockov:not([hidden]) { animation: fadein .2s ease-out both; }
+#lk-pad button { transition: transform .12s var(--ease-out), background-color .15s ease; }
+#lk-pad button:active { transform: scale(.92); }
+.lkdots i { transition: background-color .12s ease, transform .16s var(--ease-out), border-color .12s ease; }
+.qebar, .bar, .ba, .bb { transition: width .35s var(--ease-out); }
+@media (prefers-reduced-motion: reduce) {
+  .wrap > #app > .panel:not([hidden]), #app .panel[id^="p-"]:not([hidden]), .sheet:not([hidden]) > *, #toast:not([hidden]), .toast:not([hidden]) { animation: fadein .15s linear both; }
+  button:active, #lk-pad button:active { transform: none; }
+  body::before { animation: none; }
+}
 </style>
 
 <div id="lockov" hidden><div id="lk-card2" class="card"><div class="lklogo">NC</div><h2 id="lk-title">Enter PIN</h2><div class="lkdots" id="lk-dots"></div><p id="lk-msg"></p><div id="lk-pad"></div><div id="lk-forgot-box" hidden></div><button type="button" class="link" id="lk-forgot">Forgot PIN?</button><button type="button" class="link" id="lk-cancel" hidden>Cancel</button></div></div>
@@ -711,7 +748,7 @@ body.locked .wrap, body.locked #qe-fab, body.locked .tabs { visibility: hidden; 
       <p class="sub full" id="pw-msg" role="status"></p>
       <p class="sub full">This login keeps this phone signed in. Data is not encrypted, so also keep a lock on your phone.</p>
     </form>
-    <p class="sub" id="app-ver">App version 4.1</p>
+    <p class="sub" id="app-ver">App version 4.3</p>
   </section>
 
   <section class="panel" id="p-staff" hidden>
@@ -3558,7 +3595,8 @@ body.locked .wrap, body.locked #qe-fab, body.locked .tabs { visibility: hidden; 
     var rows = s.rows.map(function (r) { return "<tr><td>" + esc(r[0]) + "</td><td>" + esc(r[1]) + "</td><td class='n'>" + (r[2] ? money(r[2]) : "") + "</td><td class='n'>" + (r[3] ? money(r[3]) : "") + "</td><td class='n'>" + money(r[4]) + "</td></tr>"; }).join("");
     return '<div class="vwhead"><div class="vwco">' + CO_EN + '</div><div class="sub">Party ledger (read only)</div></div><h2>' + esc(s.name) + "</h2>" +
       '<div class="totals">' + tile("Total billed", money(s.tb)) + tile("Total received", money(s.tc)) + tile("Balance payable", money(s.bal), true) + "</div>" +
-      '<div class="scroll"><table style="min-width:460px"><tr><th>Date</th><th>Details</th><th>Bill</th><th>Received</th><th>Balance</th></tr>' + rows + "</table></div>" +
+      '<div class="scroll vwt"><table><tr><th style="white-space:nowrap">Date</th><th>Details</th><th>Bill</th><th>Received</th><th>Balance</th></tr>' + rows + "</table></div>" +
+      '<div class="vwc">' + s.rows.map(function (r) { return '<div class="vwr"><div class="t"><span class="d">' + esc(r[0]) + '</span><span class="x">' + esc(r[1]) + '</span></div><div class="a"><div><small>Bill</small><b>' + (r[2] ? money(r[2]) : "-") + '</b></div><div><small>Received</small><b>' + (r[3] ? money(r[3]) : "-") + '</b></div><div><small>Balance</small><b>' + money(r[4]) + "</b></div></div></div>"; }).join("") + "</div>" +
       '<p class="sub">Last updated: ' + esc(new Date(ts || Date.now()).toLocaleString("en-GB")) + '</p><div class="sbar"><button type="button" data-vw="pdf">📄 Download PDF</button><button type="button" data-vw="refresh">↻ Refresh</button></div>';
   }
   function viewerMode(token) {
